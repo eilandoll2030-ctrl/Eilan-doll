@@ -11,6 +11,7 @@
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   #msg{position:fixed;left:0;right:0;bottom:8vh;text-align:center;opacity:0;transform:translateY(10px);transition:opacity 1.6s ease,transform 1.6s ease;pointer-events:none;padding:0 22px}
   #msg.on{opacity:1;transform:none}
+  #msg .cur{display:inline-block;font-size:clamp(14px,3.4vw,20px);font-weight:800;padding:4px 14px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff30;margin-bottom:8px;direction:ltr}
   #msg .to{font-size:clamp(22px,5.4vw,40px);font-weight:800;text-shadow:0 0 18px currentColor}
   #msg .note{font-size:clamp(14px,3.5vw,21px);opacity:.9;margin-top:8px;line-height:1.7}
   #msg .from{font-size:clamp(12px,3vw,16px);opacity:.6;margin-top:6px}
@@ -40,6 +41,7 @@
 <script src="engine.js"></script>
 <script src="story.js"></script>
 <script src="engine3d.js"></script>
+<script src="engine3d-art.js"></script>
 <script src="qr.js"></script>
 <script>
 (function(){
@@ -51,13 +53,15 @@
   document.documentElement.lang=l;document.documentElement.dir=I.RTL(l)?'rtl':'ltr';
   const words=I.WORDS[D.wk]||I.WORDS.love;
   const list=o.k==='m'?I.ORDER.map(x=>words[x]):o.k==='s'&&o.s?[o.s]:[o.w||words[l]];
-  const cfg={g,list,word:list[0],to:o.to||'',c:o.c||'',bare:P.get('bare')==='1',seek:+P.get('seek')||0};
+  const cfg={g,list,word:list[0],cur:o.cur||((window.Eilan3D&&Eilan3D.CUR_BY_LANG)||{})[l]||'SAR',amt:o.amt||'',to:o.to||'',c:o.c||'',bare:P.get('bare')==='1',seek:+P.get('seek')||0};
   document.getElementById('got').textContent=I.t('got',l);
   document.getElementById('tap').textContent=I.t('tap',l);
   document.getElementById('hint').textContent=I.t('replay',l);
   const msg=document.getElementById('msg');
   msg.querySelector('.to').textContent=o.to||'';
   msg.querySelector('.note').textContent=o.m||'';
+  if(g==='money'&&window.Eilan3D&&Eilan3D.CURRENCIES){const C=Eilan3D.CURRENCIES[cfg.cur]||Eilan3D.CURRENCIES.SAR,b=document.createElement('div');b.className='cur';
+    b.textContent=C.f+'  '+(o.amt?Number(o.amt).toLocaleString('en')+' '+C.s:C.s);msg.insertBefore(b,msg.firstChild);}
   msg.querySelector('.from').textContent=o.f?('— '+o.f):'';
   msg.querySelector('.to').style.color=(G.TINTS[o.c]||G.TINTS[D.tint]||['#fff'])[0];
   const hint=document.getElementById('hint');

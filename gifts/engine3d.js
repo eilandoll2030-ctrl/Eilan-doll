@@ -97,7 +97,7 @@ function start(cv,cfg){
   function reset(){const tint=TINTS[cfg.c]||TINTS[D.tint];
     const PALS=[[hex('#3d7bff'),hex('#c45bff')],[hex('#ff4d8d'),hex('#ffa23d')],[hex('#22d39a'),hex('#3dc8ff')],[hex('#a46bff'),hex('#ff5f9e')]];
     const first=cfg.c?[hex(tint),mixc(hex(tint),[255,255,255],.35)]:PALS[0];
-    S={W,H,m:cfg.bare?Math.min(W,H)*.86:Math.min(W,H*.78),tint,formed:false,
+    S={W,H,cfg,word:String(cfg.word||(cfg.list&&cfg.list[0])||'✦').slice(0,24),m:cfg.bare?Math.min(W,H)*.86:Math.min(W,H*.78),tint,formed:false,
       pal:t=>{const L=[first,...PALS.slice(1)],k=t/6,i=Math.floor(k)%L.length,j=(i+1)%L.length,f=clamp((k%1-.75)*4);return [mixc(L[i][0],L[j][0],f),mixc(L[i][1],L[j][1],f)];}};
     P=D.build?D.build(S):[];formedAt=0;t0=0;last=0;bubbles=[];
     snow=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),v:rnd(.02,.06)}));}
@@ -138,16 +138,16 @@ function start(cv,cfg){
   }
 
   function drawAscii(t,dt){
-    if(D.animate)D.animate(S,P,t);
-    const C=cam(t),cx=W/2+C.c.tx*S.m,cy=H*(cfg.bare?.47:.43)-C.c.ty*S.m,sc=S.m*(D===D3.betta?.62:.37);
+    if(D.animate)D.animate(S,P,t,dt);
+    const C=cam(t),cx=W/2+C.c.tx*S.m,cy=H*(cfg.bare?(D.bareCy||.47):(D.cy||.43))-C.c.ty*S.m,sc=S.m*(D.zoom||(D===D3.betta?.62:.37))*(C.c.scale||1);
     zb.fill(1e9);cl.fill(0);
-    const rev=D===D3.tree3d?clamp(t/2.6)*2.6-1.3:2,fade=D===D3.betta?clamp(t/1.5):1;
+    const rev=D===D3.tree3d?clamp(t/2.6)*2.6-1.3:2,fade=D===D3.betta?clamp(t/1.5):(D.fadeIn?clamp(t/D.fadeIn):1);
     for(const p of P){
-      if(D===D3.tree3d&&p[1]>rev)continue;
-      let x=p[0],y=p[1],z=p[2]+(p._z||0);const [X,Y,Z]=C.f(x,y,z),f=2.6/(2.6+Z);
+      if(p._h||(D===D3.tree3d&&p[1]>rev))continue;
+      const U=D.unit||1;let x=p[0]*U,y=p[1]*U,z=(p[2]+(p._z||0))*U;const bb=p[9]===9&&D.bb;const [X,Y,Z]=bb?[x,y,z]:C.f(x,y,z),f=2.6/(2.6+Z);
       const sx=cx+X*sc*f,sy=cy-Y*sc*f,i=(sx/cw)|0,j=(sy/ch)|0;if(i<0||j<0||i>=cols||j>=rows)continue;const o=j*cols+i;if(Z>=zb[o])continue;
-      const [nx,ny,nz]=C.f(p[3],p[4],p[5]);let d=nx*L[0]+ny*L[1]+nz*L[2];const two=p[9]>=1&&D===D3.betta;if(two)d=Math.abs(d);
-      let lum=.22+.78*Math.max(0,d);
+      const [nx,ny,nz]=bb?[p[3],p[4],p[5]]:C.f(p[3],p[4],p[5]);let d=nx*L[0]+ny*L[1]+nz*L[2];const two=(p[9]>=1&&D===D3.betta)||D.twoSided;if(two)d=Math.abs(d);
+      let lum=D.shade?D.shade(p,d,t,S):.22+.78*Math.max(0,d);if(p[13]!=null)lum=p[13];if(D.lf)lum*=p[12]==null?1:p[12];
       if(D===D3.tree3d){if(p[9]===1)lum+=Math.pow(Math.max(0,d),12)*1.2;if(p[9]===2)lum=.75+.35*Math.sin(t*4+p[0]*30+p[1]*20);if(p[9]===3)lum=.75+.25*Math.max(0,d);}
       if(D===D3.betta){if(p[9]===0)lum+=Math.pow(Math.max(0,d),10)*.7;lum*=p[12]||1;}
       zb[o]=Z;cl[o]=clamp(lum*clamp(1.15-(Z+.6)*.35,.45,1.1))*fade;cr[o]=p[6];cg[o]=p[7];cbb[o]=p[8];}
@@ -155,6 +155,9 @@ function start(cv,cfg){
     if(D.snow)for(const s of snow){s.y+=s.v*dt;if(s.y>1){s.y=0;s.x=Math.random();}const o=((s.y*rows)|0)*cols+((s.x*cols)|0);if(o>=0&&o<cl.length&&cl[o]===0){cl[o]=.5;cr[o]=220;cg[o]=235;cbb[o]=255;}}
     if(D.bubbles){if(Math.random()<dt*2.5)bubbles.push({x:cx+rnd(-.1,.3)*S.m,y:cy,v:rnd(30,60),r:Math.random()});
       bubbles=bubbles.filter(b=>(b.y-=b.v*dt)>0);for(const b of bubbles){const o=((b.y/ch)|0)*cols+(((b.x+Math.sin(b.y*.05)*6)/cw)|0);if(o>=0&&o<cl.length&&cl[o]===0){cl[o]=.6;cr[o]=180;cg[o]=220;cbb[o]=255;}}}
+    if(D.stars){if(!S.st)S.st=Array.from({length:110},()=>[Math.random(),Math.random(),rnd(.12,.4),Math.random()*TAU]);for(const q of S.st){const o=((q[1]*rows)|0)*cols+((q[0]*cols)|0);if(cl[o]===0&&zb[o]>1e8){cl[o]=q[2]*(.6+.4*Math.sin(t*2+q[3]));cr[o]=200;cg[o]=210;cbb[o]=255;}}}
+    if(S.confetti){const PAL=[[245,194,66],[255,95,162],[91,140,255],[52,217,143],[162,123,255]];if(S.confetti.on&&Math.random()<dt*28)S.confetti.list.push([Math.random(),-.02,rnd(.05,.12),PAL[(Math.random()*5)|0],Math.random()*TAU]);
+      S.confetti.list=S.confetti.list.filter(c=>(c[1]+=c[2]*dt)<1.02);for(const c of S.confetti.list){const o=((c[1]*rows)|0)*cols+(((c[0]+.01*Math.sin(t*3+c[4]))*cols)|0);if(o>=0&&o<cl.length&&zb[o]>1e8){cl[o]=.75;cr[o]=c[3][0];cg[o]=c[3][1];cbb[o]=c[3][2];}}}
     ctx.globalCompositeOperation='lighter';
     for(let o=0;o<cl.length;o++){const lum=cl[o];if(lum<.04)continue;const i=o%cols,j=(o/cols)|0;
       const ci=Math.max(1,Math.min(RAMP.length-1,Math.round(Math.pow(lum,.85)*(RAMP.length-1))));
@@ -174,5 +177,5 @@ function start(cv,cfg){
   const onR=()=>{resize();reset();};addEventListener('resize',onR);
   return {restart:reset,stop(){stopped=true;cancelAnimationFrame(raf);removeEventListener('resize',onR);},formed:()=>!!formedAt,design:D};
 }
-window.Eilan3D={start,D3};
+window.Eilan3D={start,D3,util:{hex,mixc,norm3,clamp,lerp,rnd,easeOut,TAU,hash}};
 })();

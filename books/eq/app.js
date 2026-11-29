@@ -10,7 +10,7 @@ const LOGO='/assets/logo/eilan-icon.svg';
 const UI={title:['موسوعة معادلات إيلان','Eilan Equations Encyclopedia'],back:['المكتبة','Library'],search:['ابحث عن معادلة… مثل: طاقة، أوم، فيثاغورس، pH','Search an equation… e.g. energy, Ohm, Pythagoras, pH'],index:['الفهرس','Index'],random:['معادلة عشوائية','Random equation'],add:['أضف معادلة','Add equation'],
  calc:['احسب بنفسك','Calculate'],result:['النتيجة','Result'],noCalc:['هذي معادلة وصفية ما تحتاج حساب — اقرأ الشرح وشوف المجسم.','This one is descriptive — read the note and explore the model.'],syms:['الرموز','Symbols'],ex:['مثال محسوب','Worked example'],
  eqOf:['معادلة','Equation'],of:['من','of'],drag:['اسحب لتدوير الكتاب · قرّب بإصبعين · اضغط على المجسمات','Drag to turn the book · pinch to zoom · tap the models'],
- vBook:['الكتاب','Book'],vText:['الصفحة','Page'],vModel:['المجسم','Model'],by:['✍️ الفكرة والشرح:','✍️ Idea & explanation:'],design:['🎨 التصميم التفاعلي: إيلان دول','🎨 Interactive design: Eilan Doll'],
+ vBook:['الكتاب','Book'],vLab:['⛶ صفحة كاملة','⛶ Full screen'],vText:['الصفحة','Page'],vModel:['المجسم','Model'],by:['✍️ الفكرة والشرح:','✍️ Idea & explanation:'],design:['🎨 التصميم التفاعلي: إيلان دول','🎨 Interactive design: Eilan Doll'],
  pending:['⏳ بانتظار المراجعة — تظهر لك أنت فقط الحين','⏳ Awaiting review — only you can see it for now'],fig:['شكل','Fig.'],tapHint:['حرّك القيم في الحاسبة وشوف المجسم يتغيّر','Change the values and watch the model respond'],
  count:['معادلة في الموسوعة','equations in the encyclopedia'],explain:['الشرح والحاسبة','Explanation & calculator'],
  auto:['⚡ تلقائي','⚡ Automatic'],build:['🧩 ابنِها خطوة بخطوة','🧩 Build it step by step'],dragHint:['✋ اسحب أي قطعة برّا الصفحة لتشيلها، أو اضغط عليها لتعرف دورها','✋ Drag any piece off the page to remove it, or tap it to see what it does'],
@@ -46,7 +46,7 @@ const sym=k=>EQ.sym[k]||{d:k,n:[k,k],u:'',v:1};
 const fmt=v=>{if(v===undefined||v===null||Number.isNaN(v))return '—';if(!isFinite(v))return v>0?'∞':'−∞';const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3))return v.toExponential(3).replace('e','×10^').replace('+','');return (+v.toPrecision(5)).toLocaleString('en-US',{maximumFractionDigits:6})};
 function values(e){const st=VALS[e.id]||(VALS[e.id]={});e.ins.forEach(k=>{if(st[k]===undefined)st[k]=sym(k).v});return st}
 const VALS={};
-const PS={kids:[],removed:new Set(),build:false,stopped:false,why:null};PS.build=true;try{PS.build=localStorage.getItem('eq-build')!=='0'}catch(e){}
+const LAB={on:false,power:true,pi:-1,fc:0,build:false,sel:-1};const PS={kids:[],removed:new Set(),build:false,stopped:false,why:null};PS.build=true;try{PS.build=localStorage.getItem('eq-build')!=='0'}catch(e){}
 function partsState(e){const zero=new Set();let stop=null;PS.removed.forEach(i=>{const pt=PS.kids[i]&&PS.kids[i].userData.part;if(!pt)return;(pt.s||[]).forEach(k=>{if(e.ins.includes(k))zero.add(k)});if((pt.e||pt.b)&&!stop)stop=pt});return{zero,stop}}
 const need=pt=>pt&&(pt.e||pt.b);function allNeeded(){return PS.kids.every((k,i)=>!need(k.userData.part)||!PS.removed.has(i))}
 function evalEq(e,raw){const f=compile(e);const v=values(e);const out={...v};const ps=raw?{zero:new Set(),stop:null}:partsState(e);ps.zero.forEach(k=>out[k]=0);if(f){try{out[e.out]=f(...e.ins.map(k=>+out[k]))}catch(err){out[e.out]=NaN}}if(ps.stop&&e.out)out[e.out]=0;out.__stop=ps.stop;out.__zero=ps.zero;return out}
@@ -128,7 +128,7 @@ function mountModel(e){if(cur){modelAnchor.remove(cur.root);cur.root.traverse(o=
  const fnB=SCENES[e.sc]||SCENES.energy;let s;try{s=fnB(K,e)}catch(err){console.error('scene',e.sc,err);s=SCENES.energy(K,e)}cur=s;
  const side=-textSide();modelAnchor.position.set(side*PW/2,TOPY+.004,-.02);modelAnchor.scale.setScalar(1.18);modelAnchor.add(s.root);s.root.traverse(o=>{if(o.isMesh){o.castShadow=o.castShadow!==false&&!o.userData.noShadow;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.userData&&m.userData.env&&scene.environment&&!m.envMap){m.envMap=scene.environment;m.envMapIntensity=m.userData.env;m.needsUpdate=true}})}});
  const kids=s.root.children.filter(k=>k.userData.pop);const spec=(PARTS[e.sc]||(()=>[]))(e);kids.forEach((k,i)=>{k.userData.part=spec[i]||{n:['قطعة','Piece'],r:['جزء من المجسم','part of the model']};k.userData.home=k.position.clone();k.userData.idx=i});PS.kids=kids;PS.removed=new Set();GL.step=0;dimMap.clear();
- PS.strays=s.root.children.filter(k=>!k.userData.pop);PS.done=false;
+ PS.strays=s.root.children.filter(k=>!k.userData.pop);PS.done=false;if(LAB.on)labPlace();
  if(PS.build)kids.forEach((k,i)=>{PS.removed.add(i);k.visible=false});
  refreshModel();s.root.children.forEach(k=>{if(k.userData.pop){k.scale.set(1,.001,1);k.rotation.x=-1.25}})}
 const dimMap=new Map();
@@ -152,24 +152,24 @@ function doFlip(dir,done){// dir>0 forward. RTL forward: left page turns over to
  tween(820,el=>{const p=ease(K.clamp(el/820,0,1));pv.rotation.z=target*p;pv.position.y=TOPY+.006+Math.sin(p*Math.PI)*.08},()=>{book.remove(pv);g.dispose();bt.dispose();done()})}
 
 /* ---------- camera rig ---------- */
-const rig={tx:0,ty:.05,tz:.06,r:3.1,th:0,ph:.86,ttx:0,tr:3.1,tth:0,tph:.86,mode:'book'};
+const rig={tx:0,ty:.05,tz:.06,r:3.1,th:0,ph:.86,ttx:0,tty:.05,ttz:.06,tr:3.1,tth:0,tph:.86,mode:'book'};
 function bookR(){const W=window.innerWidth,H=window.innerHeight;return fitR(panelW?Math.max(.4,(W-panelW-30)/H):0)*(panelH?1+panelH/H*.6:1)}
 function fitR(aw){const a=aw||camera.aspect;const need=2.45/(2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*a);return Math.max(2.9,need)}
 function setMode(m){rig.mode=m;const s=textSide();if(m==='book'){rig.ttx=0;rig.tr=bookR();rig.tph=.86}else{rig.ttx=(m==='text'?s:-s)*PW/2;const tn=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));rig.tr=Math.max(1.5,Math.max(1.15/(tn*camera.aspect),(m==='text'?1.5:1.2)/tn));rig.tph=m==='text'?.3:.9}rig.tth=0;$$('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.v===m))}
-function updCam(dt){const k=Math.min(1,dt*5);rig.tx+=(rig.ttx-rig.tx)*k;rig.r+=(rig.tr-rig.r)*k;rig.th+=(rig.tth-rig.th)*k;rig.ph+=(rig.tph-rig.ph)*k;const sp=Math.sin(rig.ph);camera.position.set(rig.tx+rig.r*sp*Math.sin(rig.th),rig.ty+rig.r*Math.cos(rig.ph),rig.tz+rig.r*sp*Math.cos(rig.th));camera.lookAt(rig.tx,rig.ty,rig.tz)}
+function updCam(dt){const k=Math.min(1,dt*5);rig.tx+=(rig.ttx-rig.tx)*k;rig.ty+=(rig.tty-rig.ty)*k;rig.tz+=(rig.ttz-rig.tz)*k;rig.r+=(rig.tr-rig.r)*k;rig.th+=(rig.tth-rig.th)*k;rig.ph+=(rig.tph-rig.ph)*k;const sp=Math.sin(rig.ph);camera.position.set(rig.tx+rig.r*sp*Math.sin(rig.th),rig.ty+rig.r*Math.cos(rig.ph),rig.tz+rig.r*sp*Math.cos(rig.th));camera.lookAt(rig.tx,rig.ty,rig.tz)}
 /* pointer: drag rotate, pinch zoom, tap pick */
 {const pts=new Map();let down=null,pinch0=0,r0=0;
  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1){down={x:e.clientX,y:e.clientY,th:rig.tth,ph:rig.tph,moved:false};startDrag(e)}else{endDrag(null,true)}if(pts.size===2){const[a,b]=[...pts.values()];pinch0=Math.hypot(a.x-b.x,a.y-b.y);r0=rig.tr}});
- cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);rig.tr=K.clamp(r0*pinch0/Math.max(20,d),1.1,6);if(down)down.moved=true;return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;if(drag){if(down.moved)moveDrag(e);return}rig.tth=K.clamp(down.th-dx*.006,-1.1,1.1);rig.tph=K.clamp(down.ph-dy*.005,.18,1.3)});
+ cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);rig.tr=K.clamp(r0*pinch0/Math.max(20,d),LAB.on?.9:1.1,6);if(down)down.moved=true;return}if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.abs(dx)+Math.abs(dy)>6)down.moved=true;if(drag){if(down.moved)moveDrag(e);return}rig.tth=LAB.on?down.th-dx*.007:K.clamp(down.th-dx*.006,-1.1,1.1);rig.tph=K.clamp(down.ph-dy*.005,LAB.on?.12:.18,LAB.on?1.48:1.3)});
  const up=e=>{const wasTap=down&&!down.moved&&pts.size===1;pts.delete(e.pointerId);if(drag)endDrag(e,wasTap);if(wasTap)pick(e);if(!pts.size)down=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);down=null});
- cv.addEventListener('wheel',e=>{e.preventDefault();rig.tr=K.clamp(rig.tr*(1+e.deltaY*.0012),1.1,6)},{passive:false});
- cv.addEventListener('dblclick',()=>setMode(rig.mode))}
+ cv.addEventListener('wheel',e=>{e.preventDefault();rig.tr=K.clamp(rig.tr*(1+e.deltaY*.0012),LAB.on?.9:1.1,6)},{passive:false});
+ cv.addEventListener('dblclick',()=>{if(LAB.on)labCam();else setMode(rig.mode)})}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 let drag=null;const dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),tmpV=new THREE.Vector3();
 function rayAt(e){const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera)}
-function planePt(e){rayAt(e);dragPlane.constant=-(TOPY+.004);if(!ray.ray.intersectPlane(dragPlane,tmpV))return null;return modelAnchor.worldToLocal(tmpV.clone())}
+function planePt(e){rayAt(e);dragPlane.constant=-modelAnchor.getWorldPosition(tmpV).y;if(!ray.ray.intersectPlane(dragPlane,tmpV))return null;return modelAnchor.worldToLocal(tmpV.clone())}
 function partOf(o){while(o&&!o.userData.pop)o=o.parent;return o}
-function startDrag(e){if(!cur||busy)return;rayAt(e);const hit=ray.intersectObjects(cur.root.children,true).find(h=>h.object.isMesh&&h.object.visible);if(!hit)return;const k=partOf(hit.object);if(!k||!k.userData.part||(k.userData.part.b&&!PS.build))return;const p=planePt(e);if(!p)return;drag={k,ox:k.position.x-p.x,oz:k.position.z-p.z}}
+function startDrag(e){if(!cur||busy||LAB.on)return;rayAt(e);const hit=ray.intersectObjects(cur.root.children,true).find(h=>h.object.isMesh&&h.object.visible);if(!hit)return;const k=partOf(hit.object);if(!k||!k.userData.part||(k.userData.part.b&&!PS.build))return;const p=planePt(e);if(!p)return;drag={k,ox:k.position.x-p.x,oz:k.position.z-p.z}}
 function moveDrag(e){const p=planePt(e);if(!p||!drag)return;drag.k.position.x=p.x+drag.ox;drag.k.position.z=p.z+drag.oz;const off=Math.abs(drag.k.position.x)>.47||Math.abs(drag.k.position.z)>.6;drag.k.traverse(o=>{if(o.isMesh&&o.material&&o.material.transparent===false)o.material.opacity=1});cv.style.cursor=off?'not-allowed':'grabbing';hint(off?(rtl()?'🗑️ أفلتها هنا لتشيلها':'🗑️ Let go to remove it'):'')}
 function endDrag(e,tap){if(!drag)return;const k=drag.k;drag=null;cv.style.cursor='';hint('');if(tap){k.position.y=0;return}const off=Math.abs(k.position.x)>.47||Math.abs(k.position.z)>.6;if(off){removePart(k.userData.idx)}else{tween(250,el=>{k.position.y=.035*(1-K.clamp(el/250,0,1))})}}
 function removePart(i){const k=PS.kids[i];if(!k||(k.userData.part.b&&!PS.build))return;PS.removed.add(i);tween(300,el=>{const q=K.clamp(el/300,0,1);k.scale.setScalar(Math.max(.001,1-q))},()=>{k.visible=false;k.scale.set(1,1,1)});refreshModel()}
@@ -200,23 +200,25 @@ function tray(){const box=$('#tray');if(!box||!PS.kids.length){box&&box.classLis
  else if(PS.build&&(ess.length||!rem.length))msg=t('done');else msg=t('dragHint');
  $('#tmode').innerHTML=`<button class="${PS.build?'':'on'}" data-mode="auto">${t('auto')}</button><button class="${PS.build?'on':''}" data-mode="build">${t('build')}</button>`;
  $('#tmsg').innerHTML=msg;$('#tmsg').className=PS.stopped&&!PS.build?'stop':(PS.build&&!missE.length&&ess.length?'ok':'');
- $('#tchips').innerHTML=rem.map((k,j)=>`<button class="chip ${need(k.userData.part)?'ess':''} ${(PS.build&&j===0&&need(k.userData.part))||(!PS.build&&PS.stopped&&need(k.userData.part)&&j===0)?'next':''}" data-addpart="${k.userData.idx}">＋ ${esc(L(k.userData.part.n))}</button>`).join('')}
+ $('#tchips').innerHTML=rem.map((k,j)=>`<button class="chip ${need(k.userData.part)?'ess':''} ${(PS.build&&j===0&&need(k.userData.part))||(!PS.build&&PS.stopped&&need(k.userData.part)&&j===0)?'next':''}" data-addpart="${k.userData.idx}">＋ ${esc(L(k.userData.part.n))}</button>`).join('');if(LAB.on)labTray(ess,missE)}
 document.addEventListener('click',ev=>{const l2=ev.target.closest('[data-l2d]');if(l2){const[b,i]=l2.dataset.l2d.split(':');try{localStorage.setItem('eb-pos-'+b,String(3+2*(+i)))}catch(e){}return}const a=ev.target.closest('[data-addpart]');if(a){addPart(+a.dataset.addpart);return}const m=ev.target.closest('[data-mode]');if(m){PS.build=m.dataset.mode==='build';try{localStorage.setItem('eq-build',PS.build?'1':'0')}catch(e){}if(cur){PS.removed=new Set();PS.kids.forEach((k,i)=>{k.visible=true;k.position.copy(k.userData.home);k.scale.set(1,1,1);if(PS.build){PS.removed.add(i);k.visible=false}});PS.done=false}refreshModel()}});
-function pick(e){if(!cur||busy)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(cur.root.children,true).find(h=>h.object.isMesh);
- if(hit){let handled=cur.tap&&cur.tap(hit.object);let p=hit.object;while(p&&!p.userData.pop)p=p.parent;if(p&&p.userData.part&&!handled){const pt=p.userData.part;hint(`${L(pt.n)} — ${L(pt.r)}${pt.b?'':(rtl()?' · اسحبها برّا الصفحة لتشيلها':' · drag it off the page to remove it')}`);clearTimeout(hintT);hintT=setTimeout(()=>hint(''),3200)}if(p){const s0=p.scale.y;tween(500,el=>{const q=K.clamp(el/500,0,1);p.position.y=(p.userData.y0??(p.userData.y0=p.position.y))+Math.sin(q*Math.PI)*.05})}return}
+function pick(e){if(!cur||busy)return;const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);const hit=ray.intersectObjects(cur.root.children,true).find(h=>h.object.isMesh&&h.object.visible);
+ if(hit&&LAB.on&&labTap(hit.object))return;
+ if(hit){let handled=cur.tap&&cur.tap(hit.object);let p=hit.object;while(p&&!p.userData.pop)p=p.parent;if(p&&p.userData.part&&!handled){const pt=p.userData.part;hint(`${L(pt.n)} — ${L(pt.r)}${pt.b&&!PS.build?'':LAB.on?(rtl()?' · تقدر تشيلها من الزر تحت':' · use the button below to remove it'):(rtl()?' · اسحبها برّا الصفحة لتشيلها':' · drag it off the page to remove it')}`);clearTimeout(hintT);hintT=setTimeout(()=>hint(''),3200)}if(p){const s0=p.scale.y;tween(500,el=>{const q=K.clamp(el/500,0,1);p.position.y=(p.userData.y0??(p.userData.y0=p.position.y))+Math.sin(q*Math.PI)*.05})}return}
  const hp=ray.intersectObject(textMesh())[0];if(hp&&rig.mode==='book')setMode('text');else if(rig.mode!=='book'&&!hp)setMode('book')}
 
 /* ---------- resize & loop ---------- */
 let panelW=0,panelH=0;
 function resize(){const W=window.innerWidth,H=window.innerHeight;R3.setSize(W,H,false);camera.aspect=W/H;
- const p=$('#panel');const open=!p.classList.contains('closed');const wide=W>=900;panelW=open&&wide?p.offsetWidth+24:0;panelH=open&&!wide?Math.min(p.offsetHeight,H*.5):0;
+ const p=$('#panel');const open=!p.classList.contains('closed')&&!LAB.on;const wide=W>=900;panelW=open&&wide?p.offsetWidth+24:0;panelH=open&&!wide?Math.min(p.offsetHeight,H*.5):0;
  if(panelW||panelH){const offX=(rtl()?panelW/2:-panelW/2),offY=panelH/2-30;camera.setViewOffset(W,H,offX,offY,W,H)}else camera.setViewOffset(W,H,0,-20,W,H);
  const tr=$('#tray');if(tr){const avail=W-panelW;tr.style.left=(rtl()?avail/2:panelW+avail/2)+'px';tr.style.width=Math.min(720,avail-24)+'px'}
- camera.updateProjectionMatrix();if(rig.mode==='book')rig.tr=bookR();else setMode(rig.mode)}
+ camera.updateProjectionMatrix();if(LAB.on)return;if(rig.mode==='book')rig.tr=bookR();else setMode(rig.mode)}
 window.addEventListener('resize',resize);
 let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];const el=now-tw.t0;tw.fn(el);if(el>=tw.dur){tweens.splice(i,1);tw.done&&tw.done()}}
- if(cur&&cur.tick&&!PS.stopped)try{if(cur.setStep||GL.step>=GL.run)cur.tick(now/1000,dt);else cur.tick(0,0)}catch(err){}
+ if(cur&&cur.tick&&!PS.stopped)try{const pw=labPower();K.on=pw;if(LAB.on?pw:(cur.setStep||GL.step>=GL.run))cur.tick(now/1000,dt);else cur.tick(0,0)}catch(err){}
+ if(LAB.on&&(LAB.fc=(LAB.fc||0)+1)%15===0)labInfo();
  if(drag)drag.k.position.y+=((.035)-drag.k.position.y)*Math.min(1,dt*10);
  updCam(dt);R3.render(scene,camera);requestAnimationFrame(loop)}
 
@@ -391,5 +393,47 @@ document.addEventListener('click',ev=>{const vb=ev.target.closest('[data-voice]'
  if(a==='start')startTour();else if(a==='stop')endTour();else if(a==='next'){const st=TOUR.steps[TOUR.i];if(st&&st.after)st.after();stopSpeech();TOUR.paused=false;TOUR.i++;runStep()}
  else if(a==='pause'){if(TOUR.paused){TOUR.paused=false;runStep()}else{TOUR.paused=true;stopSpeech();tourUI()}}});
 
-window.__eq={PS,removePart,addPart,screenOf:i=>{const k=PS.kids[i];const v=new THREE.Vector3();k.getWorldPosition(v);v.y+=.03;v.project(camera);const r=cv.getBoundingClientRect();return{x:(v.x+1)/2*r.width+r.left,y:(1-v.y)/2*r.height+r.top}}};
+window.__eq={PS,LAB,labEnter,labExit,removePart,addPart,screenOf:i=>{const k=PS.kids[i];const v=new THREE.Vector3();k.getWorldPosition(v);v.y+=.03;v.project(camera);const r=cv.getBoundingClientRect();return{x:(v.x+1)/2*r.width+r.left,y:(1-v.y)/2*r.height+r.top}}};
+/* ---------- مختبر الصفحة الكاملة: المعادلة لحالها في شاشة كاملة، تلف 360°، وتشغّلها بيدك ---------- */
+const labFloor=new THREE.Group();labFloor.visible=false;scene.add(labFloor);
+{const ft=new THREE.CanvasTexture((()=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');const g=x.createRadialGradient(512,512,40,512,512,512);g.addColorStop(0,'#1a2140');g.addColorStop(.7,'#10152a');g.addColorStop(1,'#0a0d1a');x.fillStyle=g;x.fillRect(0,0,1024,1024);x.strokeStyle='rgba(216,255,230,.06)';x.lineWidth=2;for(let i=0;i<=1024;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,1024);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(1024,i);x.stroke()}[200,330,460].forEach(r=>{x.strokeStyle='rgba(216,255,230,.08)';x.beginPath();x.arc(512,512,r,0,7);x.stroke()});return c})());ft.colorSpace=THREE.SRGBColorSpace;
+ const top=new THREE.Mesh(new THREE.CylinderGeometry(1.35,1.42,.06,128),[new THREE.MeshStandardMaterial({color:0x0c1020,roughness:.5,metalness:.3}),new THREE.MeshStandardMaterial({map:ft,roughness:.55,metalness:.1}),new THREE.MeshStandardMaterial({color:0x0c1020})]);top.position.y=.03;top.receiveShadow=true;labFloor.add(top);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.36,.006,8,160),new THREE.MeshBasicMaterial({color:0x7dffb2}));ring.rotation.x=Math.PI/2;ring.position.y=.061;labFloor.add(ring)}
+const LABY=.062,LABS=1.9;
+const LT=(a,e)=>lang==='ar'?a:e;
+function powerIdx(){const w=PS.kids.findIndex(k=>k.userData.part&&k.userData.part.pw);if(w>=0)return w;const i=PS.kids.findIndex(k=>k.userData.part&&k.userData.part.e);return i>=0?i:PS.kids.findIndex(k=>k.userData.part&&k.userData.part.b)}
+function labPower(){if(!LAB.on)return true;if(LAB.pi<0||PS.removed.has(LAB.pi))return LAB.pi<0;return LAB.power}
+function labPlace(){LAB.pi=powerIdx();if(modelAnchor.parent!==scene)scene.add(modelAnchor);modelAnchor.position.set(0,LABY,0);modelAnchor.scale.setScalar(LABS);modelAnchor.rotation.set(0,0,0)}
+function labCam(){rig.ttx=0;rig.tty=.42;rig.ttz=0;rig.tth=0;rig.tph=.95;const tn=2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2));rig.tr=Math.max(2.4,1.9/(tn*Math.min(1,camera.aspect))*1.05)}
+function setBuildMode(b){PS.build=b;if(!cur)return;PS.removed=new Set();PS.kids.forEach((k,i)=>{k.visible=true;k.position.copy(k.userData.home);k.scale.set(1,1,1);if(b){PS.removed.add(i);k.visible=false}});PS.done=false}
+function labEnter(build){const e=LIST[idx];if(!e||!cur)return;LAB.on=true;LAB.build=build;document.body.classList.add('lab');$('#labpick').classList.add('hide');$('#veil').classList.add('hide');
+ LAB.sel=-1;book.visible=false;labFloor.visible=true;labPlace();setBuildMode(build);LAB.power=!build;GL.step=0;
+ const W=window.innerWidth,H=window.innerHeight;camera.setViewOffset(W,H,0,0,W,H);camera.updateProjectionMatrix();labCam();
+ try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}catch(err){}
+ $('#labn').textContent=strip(L(e.n));$('#labf').innerHTML=htmlF(e.f);const hp=$('#labhelp');hp.classList.remove('gone');clearTimeout(LAB.ht);LAB.ht=setTimeout(()=>hp.classList.add('gone'),6000);
+ refreshModel();tray();labInfo();resize()}
+function labExit(){if(!LAB.on)return;LAB.on=false;const TP=Math.PI*2;rig.th=((rig.th%TP)+TP*1.5)%TP-TP/2;rig.tth=rig.th;try{PS.build=localStorage.getItem('eq-build')!=='0'}catch(err){PS.build=true}document.body.classList.remove('lab','labcalc');labFloor.visible=false;book.visible=true;book.add(modelAnchor);rig.tty=.05;rig.ttz=.06;
+ try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(err){}
+ mountModel(LIST[idx]);refreshModel();resize();setMode('book')}
+function labTap(o){let p=o;while(p&&!p.userData.pop)p=p.parent;if(!p)return false;const i=PS.kids.indexOf(p);if(i<0)return false;if(i!==LAB.pi){const pt=p.userData.part;if(pt&&(!pt.b||PS.build)){LAB.sel=i;setTimeout(tray,0)}return false}
+ if(PS.build&&!PS.done){hint(LT('أكمل القطع أول، بعدين شغّلها 👇','Add the remaining pieces first, then switch it on 👇'));clearTimeout(hintT);hintT=setTimeout(()=>hint(''),2600);return true}
+ LAB.power=!LAB.power;const pt=p.userData.part;hint(LAB.power?LT(`✅ شغّلت «${L(pt.n)}» — شوف التفاعل`,`✅ “${L(pt.n)}” is on — watch it react`):LT(`⏸️ طفّيت «${L(pt.n)}»`,`⏸️ “${L(pt.n)}” is off`));clearTimeout(hintT);hintT=setTimeout(()=>hint(''),2600);
+ tween(380,el=>{const q=K.clamp(el/380,0,1);p.position.y=Math.sin(q*Math.PI)*.025});tray();labInfo();return true}
+function labTray(ess,missE){if(LAB.sel>=0&&!PS.removed.has(LAB.sel)&&PS.kids[LAB.sel]){$('#tchips').innerHTML=`<button class="chip rm" data-labrm="${LAB.sel}">🗑️ ${LT('شيل','Remove')} «${esc(L(PS.kids[LAB.sel].userData.part.n))}»</button>`+$('#tchips').innerHTML}if(!PS.done||PS.stopped||LAB.pi<0)return;const pt=PS.kids[LAB.pi].userData.part;const m=$('#tmsg');if(PS.removed.has(LAB.pi)){m.innerHTML=`👇 <b>${LT('أضف','Add')} «${esc(L(pt.n))}» ${LT('وبعدين اضغط عليه عشان تشغّل التجربة','then tap it to start the experiment')}</b>`;m.className='';const c=$(`#tchips [data-addpart="${LAB.pi}"]`);if(c)c.classList.add('next');return}
+ if(!LAB.power){m.innerHTML=`👆 <b>${LT('اضغط على','Tap')} «${esc(L(pt.n))}» ${LT('في المجسم عشان تشغّله','in the model to switch it on')}</b>`;m.className='next';$('#tchips').innerHTML=`<button class="chip ess next" data-labpow="1">⏻ ${LT('شغّل','Switch on')} «${esc(L(pt.n))}»</button>`+$('#tchips').innerHTML}
+ else{m.innerHTML=LT(`✅ التجربة تشتغل! لفّ الشاشة وشوفها من كل جهة، أو اضغط «${esc(L(pt.n))}» لتطفيها`,`✅ The experiment is running! Turn it around to see every side, or tap “${esc(L(pt.n))}” to switch it off`);m.className='ok'}}
+function labI18n(){if(lang!=='en')return;$('#labpick h3').textContent='⛶ How do you want to open it?';const o=$$('#labpick .opt');o[0].innerHTML='<b>⚡ Automatic</b><small>The experiment opens full screen and runs in front of you; turn it to see every side.</small>';o[1].innerHTML='<b>🧩 I’ll build it</b><small>Add the pieces one by one, then tap to switch it on yourself — like a real lab.</small>';$('#labx .lb').textContent='Book';$('#labcalc .lb').textContent='Numbers';$('#labhelp').innerHTML='👆 Drag with one finger to turn it 360°<br>🤏 Pinch to zoom<br>✋ Tap the pieces and switch it on yourself'}
+function labInfo(){const r=$('#resv'),o=$('#labr');if(!o)return;const on=labPower()&&!PS.stopped&&(!PS.build||PS.done);o.innerHTML=r&&on?`<span>${t('result')}</span><b dir="ltr">${r.textContent}</b>`:`<span>${t('result')}</span><b>${LT('⏳ شغّل التجربة','⏳ start it')}</b>`}
+document.addEventListener('click',ev=>{
+ if(ev.target.closest('#labbtn')){if(!cur)return;labI18n();$('#labpick').classList.remove('hide');$('#veil').classList.remove('hide');return}
+ const lp=ev.target.closest('[data-labgo]');if(lp){labEnter(lp.dataset.labgo==='build');return}
+ if(ev.target.closest('#labcancel')){$('#labpick').classList.add('hide');$('#veil').classList.add('hide');return}
+ if(ev.target.closest('#labx')){labExit();return}
+ if(ev.target.closest('#labcalc')){document.body.classList.toggle('labcalc');return}
+ if(ev.target.closest('#labcam')){labCam();return}
+ const rm=ev.target.closest('[data-labrm]');if(rm&&LAB.on){removePart(+rm.dataset.labrm);LAB.sel=-1;setTimeout(()=>{tray();labInfo()},0);return}
+ const pw=ev.target.closest('[data-labpow]');if(pw&&LAB.on){const k=PS.kids[LAB.pi];if(k)labTap(k.children[0]||k);return}
+ if(ev.target.closest('[data-mode]')&&LAB.on){LAB.power=!PS.build;setTimeout(()=>{tray();labInfo()},0)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&LAB.on)labExit()});
+
 boot();

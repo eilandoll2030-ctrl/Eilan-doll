@@ -143,6 +143,21 @@ body.locked .top,body.locked .bot,body.locked .prog{z-index:10}body.locked #pane
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#07080C;color:#C9CEDD;font-size:15px}
 #loading img{width:64px;display:block;margin:0 auto 12px;animation:spin 2.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* مختبر الصفحة الكاملة */
+.vbtn.lab{background:linear-gradient(135deg,#0F6B44,#1E44C8);color:#fff;border-color:rgba(216,255,230,.35)}
+body.lab .ownerbadge,body.lab .top,body.lab .views,body.lab .bot,body.lab .prog,body.lab #hint,body.lab #livebtn,body.lab #livestep,body.lab #panel{display:none!important}
+body.lab.labcalc #panel{display:flex!important;flex-direction:column;position:fixed;z-index:9;top:64px;inset-inline-end:12px;bottom:auto;max-height:calc(100vh - 220px);width:min(380px,calc(100vw - 24px))}
+body.lab.labcalc #pclose{display:none}
+#labhud{display:none}body.lab #labhud{display:flex;position:fixed;z-index:8;top:10px;left:10px;right:10px;gap:8px;align-items:center;pointer-events:none}
+#labhud>*{pointer-events:auto}#labhud .labt{flex:1;min-width:0;text-align:center;background:rgba(15,18,30,.78);border:1px solid rgba(216,255,230,.14);border-radius:14px;padding:6px 12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#labhud .labt b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#labhud .labt span{font-family:Amiri,serif;font-size:15px;color:#D8FFE6}
+#labr{position:fixed;z-index:8;top:64px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(7,52,31,.9);border:1px solid #7fc4a0;border-radius:14px;padding:6px 14px;font-size:13px;display:none}body.lab #labr{display:block}#labr span{opacity:.8;margin-inline-end:8px}#labr b{font-size:15px}
+#labhelp{display:none}body.lab #labhelp{display:block;position:fixed;z-index:8;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(15,18,30,.85);border:1px solid rgba(216,255,230,.2);border-radius:18px;padding:14px 18px;font-size:14px;line-height:1.9;text-align:center;pointer-events:none;transition:opacity .8s}#labhelp.gone{opacity:0}
+body.lab #tray{bottom:16px!important;top:auto!important}.chip.rm{background:#ffd9d3;color:#5a1a12}body.lab #dhint{top:104px;bottom:auto}
+#labpick .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 2px 4px}#labpick .opt{text-align:start;padding:16px;border-radius:16px;background:#171b36;border:1px solid rgba(216,255,230,.16);line-height:1.6}
+#labpick .opt b{display:block;font-size:16px;margin-bottom:4px}#labpick .opt small{color:#A9B0C6;font-size:12.5px}#labpick .opt:hover{border-color:#7dffb2}
+@media(max-width:520px){#labpick .opts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -158,7 +173,7 @@ body.locked .top,body.locked .bot,body.locked .prog{z-index:10}body.locked #pane
   <button class="ib g" data-open="s-add">＋ <span class="lb" data-t="add"></span></button>
   <button class="ib" id="lang">EN</button>
 </header>
-<div class="views"><button class="vbtn" data-v="book" data-t="vBook"></button><button class="vbtn" data-v="text" data-t="vText"></button><button class="vbtn" data-v="model" data-t="vModel"></button></div>
+<div class="views"><button class="vbtn" data-v="book" data-t="vBook"></button><button class="vbtn" data-v="text" data-t="vText"></button><button class="vbtn" data-v="model" data-t="vModel"></button><button class="vbtn lab" id="labbtn" data-t="vLab"></button></div>
 
 <aside id="panel">
   <div class="ph"><span class="k" id="pk"></span><button id="pclose" onclick="document.getElementById('ptog').click()">✕</button></div>
@@ -185,6 +200,14 @@ body.locked .top,body.locked .bot,body.locked .prog{z-index:10}body.locked #pane
 <button id="livebtn" class="hide" type="button"></button><div id="livestep" class="hide"></div>
 <div id="tray" class="hide"><div id="tmode" class="tmode"></div><div id="tmsg"></div><div id="tchips" class="tchips"></div></div>
 <div id="dhint" class="hide"></div>
+<div id="labhud"><button class="ib" id="labx">✕ <span class="lb">الكتاب</span></button><div class="labt"><b id="labn"></b><span id="labf" dir="ltr"></span></div><button class="ib" id="labcam" title="">🎯</button><button class="ib" id="labcalc">🧮 <span class="lb">الأرقام</span></button></div>
+<div id="labr"></div>
+<div id="labhelp">👆 اسحب بإصبع واحد ولفّ التجربة 360°<br>🤏 قرّب وبعّد بإصبعين<br>✋ اضغط على القطع وشغّلها بيدك</div>
+<section class="sheet hide" id="labpick"><div class="sh"><h3>⛶ كيف تبغى تفتح المعادلة؟</h3><button class="ib" id="labcancel">✕</button></div><div class="sb"><div class="opts">
+<button class="opt" data-labgo="auto"><b>⚡ تلقائي</b><small>تنفتح التجربة كاملة في شاشة لحالها وتشتغل قدامك، وتلفّها من كل جهة.</small></button>
+<button class="opt" data-labgo="build"><b>🧩 أبنيها بنفسي</b><small>تضيف القطع وحدة وحدة، وبعدين تضغط عليها وتشغّلها بيدك، كأنك في مختبر حقيقي.</small></button>
+</div></div></section>
+
 <div id="tour" class="hide"><div class="tavatar"><img src="/assets/logo/eilan-icon.svg" alt=""></div><div class="tbody"><div id="tsay"></div><div id="tdots"></div><div id="tvoice" class="tvoice"></div><div id="tnovoice" class="hide">🔇 الصوت غير متاح في هذا المتصفح — الشرح مكتوب ويمشي تلقائيًا</div></div><div class="tctl"><button data-tour="pause" id="tpause">⏸</button><button data-tour="next">⏭</button><button data-tour="stop">✕</button></div></div>
 
 <div id="veil" class="hide"></div>
@@ -249,6 +272,6 @@ window.addEventListener('DOMContentLoaded',()=>{const en=(localStorage.getItem('
 <script src="/books/eq/data-batch24.js?v=1"></script>
 <script src="/books/eq/data-batch25.js?v=1"></script>
 <script src="/books/eq/community.js?v=5"></script>
-<script type="module" src="/books/eq/app.js?v=28"></script>
+<script type="module" src="/books/eq/app.js?v=29"></script>
 </body>
 </html>

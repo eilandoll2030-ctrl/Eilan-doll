@@ -41,7 +41,7 @@ export const PARTS={
   P('المسعر الحراري','Calorimeter','كوب معزول نقيس فيه الحرارة المنتقلة بدقة','an insulated cup to measure heat transfer precisely'),CARD],
  gas:()=>[P('الأسطوانة والمكبس','Cylinder and piston','أسطوانة زجاج محكمة فيها الغاز ومكبس ينزل ويطلع','a sealed glass cylinder holding the gas, with a piston that moves up and down',{e:1,s:['V','VL','Vgas']}),
   P('مقياس الضغط','Pressure gauge','إبرته تبيّن ضغط الغاز داخل الأسطوانة','its needle shows the gas pressure inside'),
-  P('السخان الكهربائي','Hot plate','يسخّن الغاز فتسرع جزيئاته','warms the gas so its molecules speed up'),CARD],
+  P('السخان الكهربائي','Hot plate','يسخّن الغاز فتسرع جزيئاته','warms the gas so its molecules speed up',{pw:1}),CARD],
  wave:()=>[P('مولّد الإشارة','Signal generator','يحدد تردد الاهتزاز ويعرضه على الشاشة','sets the vibration frequency and shows it on its display',{b:1}),
   P('الهزّاز','Vibrator','يهز طرف الوتر فوق وتحت ويصنع الموجة','shakes the end of the string up and down to make the wave',{e:1,s:['f','fs','A']}),
   P('الوتر','String','الموجة تمشي فيه وتنعكس','the wave travels along it and reflects'),

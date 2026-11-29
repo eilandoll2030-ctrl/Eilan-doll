@@ -31,6 +31,7 @@ ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 GAMES = {  # game key -> (code prefix, file stem, Arabic name)
     'jawib': ('JWB', 'JawibGhalat', 'جاوب غلط'),
+    'meenfina': ('MFN', 'MeenFina', 'مين فينا؟'),
     'lawkunt': ('LWK', 'LawKunt', 'لو كنت'),
     'qulha': ('QLH', 'QulhaBilahjatak', 'قولها بلهجتك'),
     'couples': ('CPL', 'BeniWbenak', 'بيني وبينك'),
@@ -73,7 +74,16 @@ def main(games):
     ks = json.load(open(KEYS)) if os.path.exists(KEYS) else {}
     os.makedirs(DL, exist_ok=True)
     W, M = {}, {}
+    # games whose keys are not in this session's private folder keep their published data untouched
+    # (so building one new game never changes the codes customers already have)
+    idx = os.path.join(ROOT, 'index.html')
+    old = re.search(r'const PKG_W=(\{.*?\}),PKG_M=(\{.*?\});\n', open(idx, encoding='utf-8').read())
+    oldW, oldM = (json.loads(old.group(1)), json.loads(old.group(2))) if old else ({}, {})
     for g in GAMES:
+        if g not in ks and g not in games:
+            if g in oldW:
+                W[g], M[g] = oldW[g], oldM[g]
+            continue
         pre, stem, ar = GAMES[g]
         st = ks.setdefault(g, {})
         rebuild = g in games
@@ -112,7 +122,6 @@ def main(games):
                     w.writerow([i, c])
     json.dump(ks, open(KEYS, 'w'), indent=0)
     # inject into index.html
-    idx = os.path.join(ROOT, 'index.html')
     html = open(idx, encoding='utf-8').read()
     line = 'const PKG_W=' + json.dumps(W, separators=(',', ':')) + ',PKG_M=' + json.dumps(M, separators=(',', ':')) + ';'
     html, n = re.subn(r'const PKG_W=.*?;\n', lambda m: line + '\n', html, count=1)

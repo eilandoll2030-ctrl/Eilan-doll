@@ -33,6 +33,40 @@ def schip(t, ac, el="lv"):
 
 
 # ---------------------------------------------------------------- game configs
+def cfg_meenfina():
+    d = data("meenfina", "Q", "TW"); Q = d["Q"]
+    TW = [t[0] for t in d["TW"] if not t[1]] + ["🗳️ صوّتوا بالورق: كل واحد يكتب الاسم ويطويه", "👑 صاحب اللقب ياخذ البطاقة — آخر السهرة نعد الألقاب"]
+    DK = {"ض": "😂 ضحك", "م": "💛 مدح", "ج": "🔥 جرأة خفيفة", "ط": "🏕️ طلعات وكشتات"}
+
+    def pf(i, q, c):
+        return (f'{chip(DK[q[0]], c[2])}<div style="font-weight:900;font-size:13pt;color:{c[2]};margin-top:4mm;font-family:Cairo">مين فينا…</div>'
+                f'<div style="font-weight:900;font-size:21pt;line-height:1.45;max-width:118mm;font-family:Cairo,{E}">{q[1]}</div>')
+
+    def pb(i, q):
+        return ('<div style="font-size:30pt;font-family:' + E + '">👉</div><div style="font-weight:900;font-size:17pt;font-family:Cairo">واحد… اثنين… ثلاثة!</div>'
+                '<div style="font-weight:900;font-size:13pt;margin-top:1mm;font-family:Cairo">أشّروا كلكم بنفس اللحظة!</div>'
+                f'<div style="margin-top:4mm;padding:2mm 5mm;border-radius:4mm;border:.6pt solid rgba(255,217,122,.6);font-weight:900;font-size:11.5pt;line-height:1.55;max-width:112mm;font-family:Cairo,{E}">{TW[i % len(TW)]}</div>')
+
+    def sl(i, q, c):
+        body = (f'{schip(DK[q[0]], c[2])}'
+                f'<div data-el="pre" style="font-weight:900;font-size:64px;color:{c[2]};margin-top:40px;font-family:Cairo">مين فينا…</div>'
+                f'<div data-el="q" style="font-weight:900;font-size:104px;line-height:1.35;max-width:1550px;font-family:Cairo,{E}">{q[1]}</div>'
+                f'<div data-el="tw" style="margin-top:36px;padding:18px 44px;border-radius:30px;background:#fff;border:3px dashed {c[2]};font-size:52px;font-weight:900;font-family:Cairo,{E}">١ ، ٢ ، ٣… أشّروا! 👉</div>')
+        st = [('after', [('lv', 'pop', 600, 0)]), ('after', [('pre', 'fade', 500, 0), ('q', 'rise', 650, 150)]),
+              ('after', [('brand', 'fade', 500, 0)]), ('click', [('tw', 'pop', 700, 0)])]
+        return body, st, 'q'
+
+    return dict(file="MeenFina", title="مين فينا؟", items=Q, kick="لعبة جَمعات وألقاب",
+                sub="«مين فينا أكثر واحد ينسى؟» — صوّتوا… واكشفوا صاحب اللقب 👑",
+                chips=[f"{num(len(Q))} سؤال", "٤ أنواع أسئلة", "مفاجأة ورا كل بطاقة"],
+                rules=["اخلطوا البطاقات، وواحد يقرأ السؤال بصوت عالي.", "عدّوا: ١، ٢، ٣… والكل <b>يأشّر</b> على اللي يناسبه السؤال.",
+                       "اللي ياخذ أكثر تأشيرات ياخذ <b>اللقب</b> والبطاقة 👑", "ورا البطاقة مفاجأة — المقدّم يقرر يطبّقها أو لا.",
+                       "آخر السهرة: صاحب أكثر بطاقات = ملك الألقاب!"],
+                steps=["يطلع سؤال «مين فينا…؟»", "صوّتوا بالسر أو أشّروا مع العد", "صاحب أكثر أصوات ياخذ اللقب 👑"],
+                end=("👑", "مين صاحب أكثر ألقاب؟", "العبوها أونلاين بتصويت سرّي — منطقة الترفيه في إيلان دول"),
+                pf=pf, pb=pb, sl=sl, bg="#1E44C8")
+
+
 def cfg_lawkunt():
     d = data("lawkunt", "Q", "TW"); Q, TW = d["Q"], d["TW"]
 
@@ -310,7 +344,7 @@ def cfg_nisf():
                     lambda q: _bk({1: "🌙", 2: "🌌", 3: "🌅"}[q["lv"]], "نص الليل", LV[q["lv"]]), bg="#0B1F5E", bg2="#07080C")
 
 
-GAMES = {"lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
+GAMES = {"meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
          "lahad": cfg_lahad, "family": cfg_family, "bahar": cfg_bahar, "mashaer": cfg_mashaer, "nisf": cfg_nisf}
 
 

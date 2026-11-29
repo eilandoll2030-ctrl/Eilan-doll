@@ -123,6 +123,7 @@ window.EQ=(function(){
   ['flb','phys','مختبر الموائع','Fluids lab','fluid'],
   ['hlb','phys','مختبر الحرارة','Heat lab','heat'],
   ['glb','phys','مختبر الغازات','Gas lab','gas'],
+  ['wlb','phys','مختبر الموجات والصوت','Waves & sound lab','wave'],
   ['oil','more','النفط والغاز','Oil & gas','fluid'],
   ['wtr','more','المياه والصرف الصحي','Water supply & wastewater','pump'],
   ['stu','day','الدراسة والدرجات','Studying & grades','desk'],

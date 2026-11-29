@@ -305,15 +305,51 @@ gas(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.M
    MOL.forEach(s=>{s.visible=on;s.position.addScaledVector(s.userData.v,sp*dt);const r=Math.hypot(s.position.x,s.position.z);if(r>R-.01){const nx=s.position.x/r,nz=s.position.z/r,d=s.userData.v.x*nx+s.userData.v.z*nz;s.userData.v.x-=2*d*nx;s.userData.v.z-=2*d*nz;s.position.x=nx*(R-.01);s.position.z=nz*(R-.01)}if(s.position.y<B+.008){s.position.y=B+.008;s.userData.v.y=Math.abs(s.userData.v.y)}if(s.position.y>top){s.position.y=top;s.userData.v.y=-Math.abs(s.userData.v.y)}});
    const tgt=ph*.75-(on?st.ang:0)*ph*1.5;needle.rotation.z+=(tgt-needle.rotation.z)*Math.min(1,dt*4+(dt?.02:1))+(on&&dt?Math.sin(t*31)*.004*st.sp*10:0);coilM.emissiveIntensity=hOn?st.heat*(2+Math.sin(t*3)*.25):0}}},
 
-/* ===== wave: speaker + beads ===== */
-wave(K,eq){const T=K.THREE,root=new T.Group();const spk=new T.Group();spk.add(K.box(.1,.16,.08,K.dark));const cone=K.cyl(.045,.02,.02,K.paper,{seg:24});cone.rotation.z=-Math.PI/2;cone.position.set(.05,.09,0);spk.add(cone);K.place(root,spk,-.36,0);
- const beads=[];const N=34;for(let i=0;i<N;i++){const b=K.sph(.009,i===12?K.red:K.blue,{hull:false,edge:false,center:true});b.position.set(-.28+i*.02,.09,0);root.add(b);beads.push(b)}
- const line=new T.Line(new T.BufferGeometry().setFromPoints(beads.map(b=>b.position.clone())),new T.LineBasicMaterial({color:0x1E44C8}));root.add(line);
- const end=K.box(.02,.2,.06,K.paper2);K.place(root,end,.4,0);const cardW=K.card(.3,.1,()=>{});K.place(root,cardW,0,.36);
- const rings=[];for(let i=0;i<4;i++){const r=K.tor(.05,.002,K.dark,{seg:40,arc:Math.PI*.6});r.rotation.y=Math.PI/2;r.position.set(-.3,.09,0);r.rotation.x=-Math.PI*.3;root.add(r);rings.push(r)}
- const st={k:12,w:4,A:.04};return{root,update(v){const lam=pick(v,['lam'],1),f=pick(v,['f','fs','fo'],2),A=pick(v,['A'],.05);st.k=K.clamp(2*Math.PI/(.08+K.lg(lam,.2)*.5),6,60);st.w=K.clamp(K.lg(f,.5)*12,2,12);st.A=K.clamp(.015+K.lg(A,.01)*.06,.015,.06);
-  cardW.userData.redraw((c,W,H)=>{K.fit(c,eq.f,W,H)})},
-  tick(t){const pos=line.geometry.attributes.position;beads.forEach((b,i)=>{const x=i*.02;b.position.y=.09+st.A*Math.sin(st.k*x-st.w*t);pos.setY(i,b.position.y)});pos.needsUpdate=true;rings.forEach((r,i)=>{const k=((t*.6+i/4)%1);r.scale.setScalar(.3+k*1.6);r.position.x=-.3+k*.05})}}},
+/* ===== wave: مختبر الموجات الواقعي (تجربة ميلد) — مولّد إشارة بشاشة رقمية، هزّاز ميكانيكي، وتر مطاطي فوق بكرة نحاس بأثقال، راسم إشارة (أوسيلوسكوب) ===== */
+wave(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.MeshPhysicalMaterial({color:c,roughness:o.r??.3,metalness:o.m??0,clearcoat:o.cc??.6,clearcoatRoughness:o.ccr??.15,emissive:o.e??0,emissiveIntensity:o.ei??1,emissiveMap:o.em??null,map:o.map??null});m.userData.env=o.env??1.2;return m};
+ const ph=Math.PI,case_=PM(0xd9dde3,{r:.35,m:.2,cc:.7}),panel=PM(0x17191e,{r:.35,cc:.9}),chrome=PM(0xe8ecf2,{r:.12,m:1,cc:.8,env:1.8}),brass=PM(0xc9a227,{r:.22,m:.9,env:1.5}),knobM=PM(0x2b2e35,{r:.3,cc:1});
+ const SY=.13,X0=-.27,X1=.33,LS=X1-X0;
+ const lcd=(w,h)=>{const tx=K.canvasTex(w,h,()=>{});return tx};const knob=(g,x,y,z,r=.011)=>{const k=K.cyl(r,r,.012,knobM,{edge:false,seg:20});k.rotation.x=ph/2;k.position.set(x,y,z);g.add(k);const d=K.box(.0025,r*.9,.002,chrome,{edge:false});d.position.set(x,y,z+.0125);g.add(d)};
+ /* 1) مولّد الإشارة */
+ const gen=new T.Group();const gb=new T.Mesh(new T.BoxGeometry(.2,.09,.14),case_);gb.position.y=.045;gb.castShadow=true;gen.add(gb);const gp=new T.Mesh(new T.BoxGeometry(.19,.08,.004),panel);gp.position.set(0,.045,.071);gen.add(gp);
+ const gtx=lcd(256,96);const gs=new T.Mesh(new T.PlaneGeometry(.09,.032),new T.MeshStandardMaterial({map:gtx,emissive:0xffffff,emissiveMap:gtx,emissiveIntensity:.9}));gs.position.set(-.035,.06,.0735);gen.add(gs);knob(gen,.05,.06,.073,.014);knob(gen,.075,.03,.073);knob(gen,.04,.026,.073,.008);
+ [-.07,-.045,-.02].forEach((x,i)=>{const b=K.box(.016,.008,.004,PM([0x0F6B44,0x4A2A8F,0x1E44C8][i],{r:.3}),{edge:false});b.position.set(x,.02,.072);gen.add(b)});
+ [[.0,0xd8262c],[.018,0x111111]].forEach(([x,c])=>{const s=K.cyl(.004,.004,.01,PM(c,{r:.3}),{edge:false,seg:10});s.rotation.x=ph/2;s.position.set(x+.07,.012,.074);gen.add(s)});
+ const genP=K.place(root,gen,-.22,-.24);
+ /* 2) الهزّاز الميكانيكي */
+ const vib=new T.Group();const vb=new T.Mesh(new T.BoxGeometry(.07,.08,.07),PM(0x23262c,{r:.4,cc:.8}));vb.position.y=.04;vb.castShadow=true;vib.add(vb);const vcap=K.cyl(.02,.02,.008,chrome,{edge:false,seg:20});vcap.position.y=.08;vib.add(vcap);
+ const peg=new T.Group();vib.add(peg);const pr=K.cyl(.0035,.0035,.045,chrome,{edge:false,seg:10});pr.position.y=.085;peg.add(pr);const pt=new T.Mesh(new T.TorusGeometry(.005,.0016,6,14),chrome);pt.position.y=SY;pt.rotation.y=ph/2;peg.add(pt);
+ const cab=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(-.03,.02,-.03),new T.Vector3(-.03,.005,-.12),new T.Vector3(.0,.004,-.2),new T.Vector3(.12,.01,-.22)]),24,.003,6),PM(0x111216,{r:.6}));vib.add(cab);
+ const vibP=K.place(root,vib,X0,0);
+ /* 3) الوتر المطاطي */
+ const strM=PM(0xd8262c,{r:.5,cc:.3});const NS=64;let strMesh=new T.Mesh(new T.BufferGeometry(),strM);strMesh.castShadow=true;const strG=new T.Group();strG.add(strMesh);const pts=[];for(let i=0;i<=NS;i++)pts.push(new T.Vector3(X0+LS*i/NS,SY,0));
+ const strP=K.place(root,strG,0,0);
+ /* 4) البكرة والأثقال */
+ const pul=new T.Group();const clampB=K.box(.05,.03,.06,PM(0x23262c,{r:.4,cc:.8}),{edge:false});pul.add(clampB);const post=K.cyl(.005,.005,SY-.012,chrome,{edge:false,seg:12});post.position.set(.012,.03,0);pul.add(post);
+ const wheel=new T.Mesh(new T.CylinderGeometry(.018,.018,.008,36),brass);wheel.rotation.x=ph/2;wheel.position.set(.012,SY-.018,0);wheel.castShadow=true;pul.add(wheel);const groove=new T.Mesh(new T.TorusGeometry(.018,.0018,8,36),PM(0x8a6d18,{r:.4,m:.8}));groove.position.copy(wheel.position);pul.add(groove);
+ const drop=K.cyl(.0012,.0012,.07,strM,{edge:false,seg:6});drop.rotation.z=ph;drop.position.set(.03,SY-.018,0);pul.add(drop);const hg=new T.Group();hg.position.set(.03,SY-.09,0);pul.add(hg);const hr=K.cyl(.002,.002,.05,chrome,{edge:false,seg:8});hr.position.y=-.05;hg.add(hr);
+ const masses=[];for(let i=0;i<5;i++){const d=new T.Mesh(new T.CylinderGeometry(.016,.016,.007,28),brass);d.position.y=-.046+i*.0075;d.castShadow=true;hg.add(d);masses.push(d)}const hb=K.cyl(.017,.017,.004,chrome,{edge:false,seg:24});hb.position.y=-.054;hg.add(hb);
+ const pulP=K.place(root,pul,X1-.012,0);
+ /* 5) راسم الإشارة */
+ const osc=new T.Group();const ob=new T.Mesh(new T.BoxGeometry(.2,.13,.13),case_);ob.position.y=.065;ob.castShadow=true;osc.add(ob);const op=new T.Mesh(new T.BoxGeometry(.19,.12,.004),panel);op.position.set(0,.065,.066);osc.add(op);
+ const otx=K.canvasTex(256,192,()=>{});const os=new T.Mesh(new T.PlaneGeometry(.12,.09),new T.MeshStandardMaterial({map:otx,emissive:0xffffff,emissiveMap:otx,emissiveIntensity:.9}));os.position.set(-.025,.067,.0685);osc.add(os);knob(osc,.065,.1,.068);knob(osc,.065,.065,.068);knob(osc,.065,.03,.068,.008);
+ const oscP=K.place(root,osc,.17,-.26);
+ /* 6) بطاقة المعادلة */
+ const card=K.card(.3,.1,()=>{});K.place(root,card,.02,.32);
+ const name=(eq.n[1]||'').toLowerCase();const stand=/standing|harmonic|node|string|pipe|octave|fundamental/.test(name);
+ const st={k:20,w:6,A:.02,n:3,f:50,fs:''};
+ const drawGen=()=>{const {x}=gtx.userData;x.fillStyle='#06140c';x.fillRect(0,0,256,96);x.fillStyle='#7dffb2';x.font='700 46px "Courier New",monospace';x.textAlign='right';x.textBaseline='middle';x.direction='ltr';x.fillText(st.fs,226,52);x.font='700 18px system-ui';x.fillText('Hz',250,74);gtx.needsUpdate=true};
+ const drawOsc=t=>{const {x}=otx.userData;x.fillStyle='#03110a';x.fillRect(0,0,256,192);x.strokeStyle='rgba(125,255,178,.18)';x.lineWidth=1;for(let i=0;i<=10;i++){x.beginPath();x.moveTo(i*25.6,0);x.lineTo(i*25.6,192);x.stroke()}for(let j=0;j<=8;j++){x.beginPath();x.moveTo(0,j*24);x.lineTo(256,j*24);x.stroke()}
+   x.strokeStyle='#7dffb2';x.lineWidth=3;x.shadowColor='#7dffb2';x.shadowBlur=8;x.beginPath();const cyc=K.clamp(st.k/12,1,6),amp=60*st.A/.04;for(let i=0;i<=256;i+=2){const y=96-amp*Math.sin(i/256*cyc*2*ph-st.w*t*.5);i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();x.shadowBlur=0;x.fillStyle='#7dffb2';x.font='600 14px system-ui';x.fillText('EILAN',8,184);otx.needsUpdate=true};
+ const rebuild=()=>{strMesh.geometry.dispose();strMesh.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),NS,.0022,6,false)};
+ let fc=0;
+ return{root,update(v){const f=pick(v,['f','fs','fo','f1','f2','wlf','wlft','wlf1'],50),lam=pick(v,['lam','wllam'],0),A=pick(v,['A'],.02),nh=pick(v,['nh','wln'],0);st.f=f;st.fs=(Math.abs(f)>=1000?(f/1000).toFixed(2)+'k':Math.abs(f)>=100?f.toFixed(0):f.toFixed(1));drawGen();
+   st.n=nh>0?K.clamp(Math.round(nh),1,8):lam>0?K.clamp(Math.round(2*K.clamp(.6/(.25+K.lg(lam,.1)*1.2),.1,2)/1),1,8):3;st.k=stand?st.n*ph/LS:K.clamp(2*ph/(.08+K.lg(lam||1,.2)*.4),8,60);st.w=K.clamp(3+K.lg(Math.abs(f)||1,.5)*8,3,14);st.A=K.clamp(.022+K.lg(A,.005)*.025,.02,.045);
+   masses.forEach((d,i)=>d.visible=i<K.clamp(Math.round(1+K.lg(pick(v,['Ften','wlF'],2),.1)*3),1,5));card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H));
+   for(let i=0;i<=NS;i++){const x=LS*i/NS;pts[i].y=SY+(stand?st.A*Math.sin(st.k*x):0)}rebuild();drawOsc(0)},
+  tick(t,dt){const on=vibP.visible!==false&&genP.visible!==false,sOn=strP.visible!==false;const a=on?1:0;peg.position.y=a*st.A*.25*Math.sin(st.w*t);
+   if(sOn&&dt){for(let i=0;i<=NS;i++){const x=LS*i/NS,e=1-Math.pow(i/NS,8);pts[i].y=SY+a*(stand?st.A*Math.sin(st.k*x)*Math.cos(st.w*t):st.A*Math.sin(st.k*x-st.w*t)*e*Math.min(1,x/.03))}rebuild()}
+   if(oscP.visible!==false&&dt&&(fc++%3===0))drawOsc(on?t:0)}}},
 
 /* ===== charges & fields ===== */
 charges(K,eq){const T=K.THREE,root=new T.Group();const mk=(mat,sign)=>{const g=new T.Group();g.add(K.cyl(.035,.045,.02,K.paper2));g.add(K.cyl(.005,.005,.14,K.dark,{edge:false}));const s=K.sph(.05,mat,{center:true});s.position.y=.19;g.add(s);const c=K.card(.05,.05,(x,W,H)=>K.txt(x,sign,W/2,H/2,300,sign==='+'?'#C8463C':'#1E44C8',true,'center',true),{bg:'#ffffff'});c.position.set(0,.25,0);g.add(c);return g};

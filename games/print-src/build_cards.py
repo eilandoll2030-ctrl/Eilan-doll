@@ -33,6 +33,54 @@ def schip(t, ac, el="lv"):
 
 
 # ---------------------------------------------------------------- game configs
+def cfg_jasoos():
+    Wd = data("jasoos", "W")["W"]
+    # 72 rounds: categories take turns, 9 words each → set A = rounds 1–36, set B = 37–72
+    R = [(Wd[r % 8][0], Wd[r % 8][1], Wd[r % 8][2][r // 8]) for r in range(72)]
+    SETS = [("أ", R[:36], 0), ("ب", R[36:], 36)]
+    items = [(sn, rows, off, k == 11) for sn, rows, off in SETS for k in range(12)]
+
+    def grid(rows, off, spy):
+        cells = "".join(f'<div style="display:flex;gap:1.4mm;align-items:center;white-space:nowrap;font-size:7.6pt;line-height:1.25">'
+                        f'<b style="min-width:5mm;text-align:center;border-radius:1.4mm;background:rgba(0,0,0,.08)">{num(off+j+1)}</b>'
+                        f'<span style="font-family:{E}">{e}</span><span style="font-weight:{700 if spy else 900}">{"؟؟؟" if spy else w}</span></div>'
+                        for j, (_, e, w) in enumerate(rows))
+        return f'<div style="display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:column;grid-template-rows:repeat(12,auto);gap:.6mm 3mm;width:126mm;margin-top:1.5mm;font-family:Cairo">{cells}</div>'
+
+    def pf(i, q, c):
+        sn, rows, off, spy = q
+        head = (f'<div style="display:flex;gap:2mm;align-items:center;font-family:Cairo,{E}">{chip("🕵️ أنت الجاسوس!" if spy else "🤫 كلمة السر", c[2])}'
+                f'<span style="font-weight:800;font-size:8pt">بطاقة {sn} — شوف سطر الجولة بس</span></div>')
+        return head + grid(rows, off, spy)
+
+    def pb(i, q):
+        return (f'<div style="font-size:30pt;font-family:{E}">🕵️</div><div style="font-weight:900;font-size:18pt;font-family:Cairo">الجاسوس</div>'
+                f'<div style="font-weight:800;font-size:10pt;color:#FFD97A;margin-top:1mm;font-family:Cairo">مجموعة {q[0]} — لا تقلبها لأحد</div>')
+
+    def sl(i, q, c):
+        cat, e, w = q
+        body = (f'{schip(e + " الفئة: " + cat, c[2])}'
+                f'<div data-el="q" style="font-weight:900;font-size:150px;line-height:1.2;margin-top:30px;font-family:Cairo">الجولة {num(i+1)}</div>'
+                f'<div data-el="why" style="font-weight:900;font-size:54px;color:{c[2]};font-family:Cairo,{E}">شوفوا سطر {num(i+1)} في بطاقاتكم 🤫</div>'
+                f'<div data-el="tw" style="margin-top:34px;padding:18px 44px;border-radius:30px;background:#fff;border:3px dashed {c[2]};font-size:56px;font-weight:900;font-family:Cairo,{E}">كلمة السر كانت: {w}</div>')
+        st = [('after', [('lv', 'pop', 600, 0)]), ('after', [('q', 'zoom', 650, 0)]), ('after', [('why', 'rise', 500, 0), ('brand', 'fade', 500, 0)]),
+              ('click', [('tw', 'pop', 700, 0)])]
+        return body, st, 'q'
+
+    return dict(file="AlJasoos", title="الجاسوس", items=items, slide_items=R, nonum=True, kick="لعبة كشف وتمثيل",
+                sub="الكل يعرف كلمة السر… إلا واحد 🕵️",
+                chips=["٧٢ جولة", "٢٤ بطاقة لاعب", "٨ فئات من بيئتنا"],
+                rules=["من مجموعة أ (أو ب): خذوا بطاقات بعدد اللاعبين، ولازم فيها <b>بطاقة الجاسوس</b>، واخلطوها ووزعوها مقلوبة.",
+                       "قولوا رقم الجولة، وكل واحد يشوف <b>سطره</b> بس: فيه كلمة السر… إلا الجاسوس يشوف الفئة بس.",
+                       "اسألوا بعض أسئلة عن الكلمة بدون ما تقولونها، وبعدها أشّروا مع العد على الجاسوس.",
+                       "انكشف؟ عنده فرصة يخمّن الكلمة ويفوز. كل جولة: اخلطوا ووزعوا من جديد."],
+                steps=["كل واحد يشوف سطر الجولة في بطاقته 🤫", "اسألوا بعض… والجاسوس يتظاهر", "أشّروا على الجاسوس 👉 وهو يخمّن الكلمة"],
+                end=("🕵️", "انكشف الجاسوس؟", "العبوها أونلاين بتصويت سرّي ومؤقت — منطقة الترفيه في إيلان دول"),
+                pf=pf, pb=pb, sl=sl, bg="#251147", bg2="#0B1F5E",
+                # every card must look the same from the back (and alike from the front) so nobody spots the spy card
+                pfun=[bp.FUN[3]], night=[("#4A2A8F", "#251147")])
+
+
 def cfg_meenfina():
     d = data("meenfina", "Q", "TW"); Q = d["Q"]
     TW = [t[0] for t in d["TW"] if not t[1]] + ["🗳️ صوّتوا بالورق: كل واحد يكتب الاسم ويطويه", "👑 صاحب اللقب ياخذ البطاقة — آخر السهرة نعد الألقاب"]
@@ -344,7 +392,7 @@ def cfg_nisf():
                     lambda q: _bk({1: "🌙", 2: "🌌", 3: "🌅"}[q["lv"]], "نص الليل", LV[q["lv"]]), bg="#0B1F5E", bg2="#07080C")
 
 
-GAMES = {"meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
+GAMES = {"jasoos": cfg_jasoos, "meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
          "lahad": cfg_lahad, "family": cfg_family, "bahar": cfg_bahar, "mashaer": cfg_mashaer, "nisf": cfg_nisf}
 
 
@@ -352,14 +400,16 @@ GAMES = {"meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "
 def print_pages(C):
     T = C["title"]; items = C["items"]
 
-    FUN, NIGHT = C.get("fun", bp.FUN), C.get("night", bp.NIGHT); cubes = C.get("cubes", bp.cubes)
+    FUN, NIGHT = C.get("pfun", C.get("fun", bp.FUN)), C.get("night", bp.NIGHT); cubes = C.get("cubes", bp.cubes)
     def front(i, q):
         c = FUN[i % len(FUN)]
-        return f'<div class="card front" dir="rtl" style="--b1:{c[0]};--b2:{c[1]};--ac:{c[2]};--ink:{c[3]};color:{c[3]}">{cubes()}<div class="no">{num(i+1)}</div>{C["pf"](i, q, c)}{bp.brand(T)}</div>'
+        no = "" if C.get("nonum") else f'<div class="no">{num(i+1)}</div>'
+        return f'<div class="card front" dir="rtl" style="--b1:{c[0]};--b2:{c[1]};--ac:{c[2]};--ink:{c[3]};color:{c[3]}">{cubes()}{no}{C["pf"](i, q, c)}{bp.brand(T)}</div>'
 
     def back(i, q):
         n1, n2 = NIGHT[i % len(NIGHT)]
-        return f'<div class="card backc" dir="rtl" style="--n1:{n1};--n2:{n2}"><div class="no">{num(i+1)}</div>{C["pb"](i, q)}{bp.brand(T)}</div>'
+        no = "" if C.get("nonum") else f'<div class="no">{num(i+1)}</div>'
+        return f'<div class="card backc" dir="rtl" style="--n1:{n1};--n2:{n2}">{no}{C["pb"](i, q)}{bp.brand(T)}</div>'
 
     rc = C.get("rulesc", ("#FFF3C9", "#FFE08A", "#E0A100", "#5A3D00"))
     rules = (f'<div class="card front" dir="rtl" style="--b1:{rc[0]};--b2:{rc[1]};--ac:{rc[2]};--ink:{rc[3]};color:{rc[3]}">{cubes()}<div style="font-weight:900;font-size:15pt;font-family:Cairo">طريقة اللعب</div>'
@@ -418,7 +468,7 @@ def slides(C):
               [('auto', [('title', 'rise', 600, 0), ('d1', 'pop', 700, 100), ('d2', 'pop', 700, 250)]),
                ('after', [('c0', 'rise', 550, 0), ('c1', 'rise', 550, 250), ('c2', 'rise', 550, 500)]),
                ('after', [('brand', 'fade', 500, 0), ('d1', 'wiggle', 900, 0), ('d2', 'wiggle', 900, 0)])]))
-    for i, q in enumerate(C["items"]):
+    for i, q in enumerate(C.get("slide_items", C["items"])):
         c = FUN[i % len(FUN)]
         body, st, pul = C["sl"](i, q, c)
         steps = [('auto', [('no', 'pop', 600, 0), ('d1', 'pop', 600, 200), ('d2', 'pop', 600, 300)])] + st + \

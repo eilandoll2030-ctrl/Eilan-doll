@@ -31,6 +31,7 @@ ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
 GAMES = {  # game key -> (code prefix, file stem, Arabic name)
     'jawib': ('JWB', 'JawibGhalat', 'جاوب غلط'),
+    'jasoos': ('JSS', 'AlJasoos', 'الجاسوس'),
     'meenfina': ('MFN', 'MeenFina', 'مين فينا؟'),
     'lawkunt': ('LWK', 'LawKunt', 'لو كنت'),
     'qulha': ('QLH', 'QulhaBilahjatak', 'قولها بلهجتك'),

@@ -32,48 +32,7 @@ D3.blackhole={wk:'world',occ:['love','anyday','success'],ph:'love',tint:'gold',k
   shade(p,d){return .35+.65*Math.max(0,d);},lf:true,
   cam(S,t){return {yaw:.25*Math.sin(t*.12),pitch:S.pitch||.42,roll:-.12,tx:0,ty:0};}};
 
-/* currencies for the Eid money rain — Eilan's own note design (symbol + amount + colours), never a copy of a real banknote */
-const CURRENCIES={
- SAR:{n:'ريال سعودي',f:'🇸🇦',s:'ر.س',d:[[50,'#e08a3a'],[100,'#8a5bd1'],[500,'#3fae6a']]},
- EGP:{n:'جنيه مصري',f:'🇪🇬',s:'ج.م',d:[[50,'#d4783a'],[100,'#4f7fd1'],[200,'#7a5bc4']]},
- AED:{n:'درهم إماراتي',f:'🇦🇪',s:'د.إ',d:[[50,'#7a5bc4'],[100,'#d24a5a'],[500,'#3a6fd1']]},
- KWD:{n:'دينار كويتي',f:'🇰🇼',s:'د.ك',d:[[5,'#d24a5a'],[10,'#3fae6a'],[20,'#e0a03a']]},
- QAR:{n:'ريال قطري',f:'🇶🇦',s:'ر.ق',d:[[50,'#3fae6a'],[100,'#2fa59a'],[500,'#3a6fd1']]},
- BHD:{n:'دينار بحريني',f:'🇧🇭',s:'د.ب',d:[[5,'#e0a03a'],[10,'#3fae6a'],[20,'#d24a5a']]},
- OMR:{n:'ريال عماني',f:'🇴🇲',s:'ر.ع',d:[[5,'#d24a5a'],[10,'#e0a03a'],[20,'#3fae6a']]},
- JOD:{n:'دينار أردني',f:'🇯🇴',s:'د.أ',d:[[10,'#7a5bc4'],[20,'#3a9fd1'],[50,'#d4783a']]},
- USD:{n:'دولار أمريكي',f:'🇺🇸',s:'$',d:[[20,'#4f9a6a'],[50,'#6aa07a'],[100,'#5a9a8a']]},
- EUR:{n:'يورو',f:'🇪🇺',s:'€',d:[[50,'#e08a3a'],[100,'#3fae6a'],[200,'#e0c03a']]},
- TRY:{n:'ليرة تركية',f:'🇹🇷',s:'₺',d:[[50,'#e08a3a'],[100,'#4f7fd1'],[200,'#d24a8a']]},
- JPY:{n:'ين ياباني',f:'🇯🇵',s:'¥',d:[[1000,'#4f7fd1'],[5000,'#a26bd1'],[10000,'#c9a050']]},
- KRW:{n:'وون كوري',f:'🇰🇷',s:'₩',d:[[1000,'#4f9fd1'],[10000,'#3fae6a'],[50000,'#e0a03a']]},
- CNY:{n:'يوان صيني',f:'🇨🇳',s:'元',d:[[20,'#a26b4a'],[50,'#3fae6a'],[100,'#d24a5a']]}
-};
-const CUR_BY_LANG={ar:'SAR',en:'USD',zh:'CNY',ja:'JPY',ko:'KRW',tr:'TRY',es:'EUR',it:'EUR'};
-/* ================= 2. Eid money rain (generic notes, no real currency) ================= */
-D3.money={wk:'eid',occ:['eid','success','birthday'],ph:'eid',tint:'green',kind:'ascii',reveal:2.2,zoom:.25,twoSided:true,lf:true,
-  build(S){const P=[],TW=72,TH=34,CUR=CURRENCIES[S.cfg.cur]||CURRENCIES.SAR;
-    const denoms=CUR.d.filter(d=>!S.cfg.amt||String(d[0])===String(S.cfg.amt));const use=denoms.length?denoms:CUR.d;
-    const texFor=amt=>{const c=document.createElement('canvas');c.width=TW;c.height=TH;const x=c.getContext('2d');const F=(w,sz)=>`${w} ${sz}px "Segoe UI",Tahoma,"PingFang SC","Hiragino Sans","Apple SD Gothic Neo",system-ui,sans-serif`;
-      x.fillStyle='#7a7a7a';x.fillRect(0,0,TW,TH);x.strokeStyle='#e8e8e8';x.lineWidth=2;x.strokeRect(2,2,TW-4,TH-4);x.strokeStyle='#2a2a2a';x.lineWidth=1;x.strokeRect(5,5,TW-10,TH-10);
-      for(let i=0;i<7;i++){x.strokeStyle='rgba(255,255,255,.16)';x.beginPath();x.arc(TW*.72,TH/2,4+i*2.2,0,TAU);x.stroke();}
-      x.fillStyle='#d8d8d8';x.beginPath();x.ellipse(TW*.77,TH/2,9,11,0,0,TAU);x.fill();x.fillStyle='#262626';x.textAlign='center';x.textBaseline='middle';
-      let fs=11;x.font=F(900,fs);while(x.measureText(CUR.s).width>17&&fs>5){fs--;x.font=F(900,fs);}x.fillText(CUR.s,TW*.77,TH/2+1);
-      x.fillStyle='#ffffff';const big=String(amt);fs=22;x.font=F(900,fs);while(x.measureText(big).width>TW*.46&&fs>6){fs--;x.font=F(900,fs);}x.fillText(big,TW*.33,TH/2+1);
-      x.font=F(800,6);x.fillText(big,12,9);x.fillText(CUR.s,TW-12,TH-8);
-      return x.getImageData(0,0,TW,TH).data;};
-    const texs=use.map(d=>({amt:d[0],col:S.cfg.c?hex(S.tint):hex(d[1]),tex:texFor(d[0])}));
-    const N=9;S.notes=[];
-    for(let k=0;k<N;k++){const T=texs[k%texs.length];S.notes.push({x:(k/(N-1)-.5)*3.2+rnd(-.3,.3),z:rnd(-1,.6),sp:rnd(.32,.5),off:k*.51+rnd(0,.3),ax:rnd(.25,.7),ay:rnd(.2,.55),az:rnd(-.5,.5),ph:Math.random()*TAU});
-      for(let j=0;j<TH;j+=1.15)for(let i=0;i<TW;i+=1.15){const v=T.tex[((j|0)*TW+(i|0))*4]/255;const c=mixc(mixc(T.col,[10,30,20],.45),mixc(T.col,[255,255,255],.25),v);
-        const txt=v>.92;const p=pt(0,0,0,[0,0,1],txt?mixc(T.col,[255,255,255],.75):c,0,i/TW-.5,j/TH-.5,txt?1.35:.2+.7*v);p.k=k;P.push(p);}}
-    return P;},
-  animate(S,P,t){const tr=[];for(const n of S.notes){const y=2.3-((t*n.sp+n.off)%5);tr.push({y,a:t*n.ax+n.ph,b:t*n.ay+n.ph*2,c:n.az+Math.sin(t+n.ph)*.4,x:n.x+Math.sin(t*.8+n.ph)*.25,z:n.z});}
-    for(const p of P){const T=tr[p.k],u=p[10]*1.3,v=p[11]*.6,bend=.05*Math.sin(u*3+t*3);let q=[u,v,bend],n=[-.15*Math.cos(u*3+t*3),0,1];
-      q=rotX(...q,T.a);n=rotX(...n,T.a);q=rotY(...q,T.b);n=rotY(...n,T.b);q=rotZ(...q,T.c);n=rotZ(...n,T.c);
-      p[0]=q[0]+T.x;p[1]=q[1]+T.y;p[2]=q[2]+T.z;const nn=norm3(...n);p[3]=nn[0];p[4]=nn[1];p[5]=nn[2];}},
-  cam(){return {yaw:0,pitch:0,tx:0,ty:0};}};
-
+/* Eid money rain lives in money.js */
 /* ================= 3. a 3D rose that blooms ================= */
 D3.rose3d={wk:'forYou',occ:['love','anniversary','thanks'],ph:'love',tint:'red',kind:'ascii',reveal:5.2,zoom:.42,twoSided:true,lf:true,cy:.36,
   build(S){const P=[],base=hex(S.tint);S.petals=[];
@@ -196,5 +155,4 @@ D3.cakeslice={wk:'bday',occ:['birthday'],ph:'birthday',tint:'pink',kind:'ascii',
       else if(p[9]===9){const on=((Math.floor(p[10]/3)+Math.floor(t*6))%4)!==0;p[13]=mk*(on?1:.28);}}},
   cam(S,t){return {yaw:-.8+.4*Math.sin(t*.35),pitch:.42,tx:0,ty:-.3};}};
 
-Eilan3D.CURRENCIES=CURRENCIES;Eilan3D.CUR_BY_LANG=CUR_BY_LANG;
 })();

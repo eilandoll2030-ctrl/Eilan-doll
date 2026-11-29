@@ -169,7 +169,8 @@ function start(cv,cfg){
   function frame(now){
     if(stopped)return;if(!t0){t0=now;last=now;}const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000+(cfg.seek||0);
     const g=ctx.createRadialGradient(W/2,H*.45,0,W/2,H*.45,Math.max(W,H)*.75);g.addColorStop(0,'#0b0b18');g.addColorStop(1,'#020205');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    if(D.kind==='dots')drawDots(t);else if(D.kind==='lines')drawLines(t);else drawAscii(t,dt);
+    const KIND=typeof D.kind==='function'?D.kind(cfg):D.kind;
+    if(KIND==='dots')drawDots(t);else if(KIND==='lines')drawLines(t);else if(KIND==='custom')D.draw(ctx,t,dt,S,W,H,cfg);else drawAscii(t,dt);
     if(!formedAt&&t>=D.reveal){formedAt=now;S.formed=true;cfg.onFormed&&cfg.onFormed();}
     raf=requestAnimationFrame(frame);
   }

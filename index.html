@@ -2140,6 +2140,7 @@ html.light .pd-sug,body.light .pd-sug,.light .pd-sug{background:#fff}
 @media (max-width:620px){.hv-card span{font-size:12px;padding:22px 8px 8px}.hv-sec .hv-grid{grid-template-columns:repeat(3,46%);overflow-x:auto;scroll-snap-type:x mandatory}.hv-card{scroll-snap-align:center}}
 
 /* studio hidden from visitors */
+.wt-off [data-go^="eilan://watch"],.wt-off [href^="eilan://watch"],.wt-off [href="/watch"]{display:none!important}
 .sd-off [data-go^="eilan://studio"],.sd-off [data-act="studioidea"],.sd-off [data-tp="plandiy"],.sd-off [data-act="stpublish"]{display:none!important}
 
 /* home: what Eilan Doll offers (services video) */
@@ -3595,7 +3596,10 @@ function parse(url){
 /* studio hidden from visitors until the owner re-enables it (owner still sees it) */
 const STUDIO_OFF=true;
 const sdOff=()=>!!(STUDIO_OFF&&!(typeof isOwner==='function'&&isOwner()));
-const navHidden=u=>(u==='wiki'&&typeof pdOff==='function'&&pdOff())||(u==='studio'&&sdOff());
+/* إيلانتيوب مخفي عن الزوار ويظهر للمالكة فقط (طلب المالكة 30 نوفمبر 2026). لإظهاره للجميع: WATCH_OFF=false */
+const WATCH_OFF=true;
+const wtOff=()=>!!(WATCH_OFF&&!(typeof isOwner==='function'&&isOwner()));
+const navHidden=u=>(u==='wiki'&&typeof pdOff==='function'&&pdOff())||(u==='studio'&&sdOff())||(u==='watch'&&wtOff());
 function resolve(input){
   input=String(input||'').trim();if(!input)return 'eilan://home';
   if(/^eilan:\/\//i.test(input))return input;
@@ -3623,6 +3627,7 @@ function render(){
   let r=parse(curUrl());const off=typeof pdOff==='function'&&pdOff();document.body.classList.toggle('pd-off',off);
   if(off&&['wiki','pedia','article'].includes(r.page)){tabs[act].hist[tabs[act].i]='eilan://home';r=parse('eilan://home')}
   const so=sdOff();document.body.classList.toggle('sd-off',so);if(so&&r.page==='studio'){tabs[act].hist[tabs[act].i]='eilan://home';r=parse('eilan://home')}
+  const wo=wtOff();document.body.classList.toggle('wt-off',wo);if(wo&&r.page==='watch'){tabs[act].hist[tabs[act].i]='eilan://home';r=parse('eilan://home')}
   const pg=P[r.page]||P.notfound;
   const v=$('#view');
   v.innerHTML=`<div class="page">${pg.html(r)}</div>`;
@@ -3819,7 +3824,7 @@ function journeyHTML(){
    <div class="hs-track">${P.map((x,i)=>`<div class="hs-panel" style="--a:${x[5]}66" data-go="${x[4]}"><span class="hn">0${i+1}</span><span class="he">${x[0]}</span><h3><small>${x[1]}</small>${x[2]}</h3><p>${x[3]}</p><span class="btn sm grad">ادخل ←</span></div>`).join('')}</div></div></section>`}
 function footer(){return `<footer class="foot card"><div style="display:flex;gap:14px;align-items:center"><img src="${LOGO}" alt=""><div><b style="letter-spacing:3px">${esc(S.settings.brand)}</b><div class="mu" style="font-size:12px;letter-spacing:3px">${esc(S.settings.sub)}</div></div></div>
  <div class="fl">${NAV.slice(1).map(n=>`<a data-go="eilan://${n.u}">${n.n}</a>`).join('')}</div><div class="mu" style="font-size:12px">© ${new Date().getFullYear()} ${esc(S.settings.brand)}${S.settings.sallaStore?` · <a href="${esc(S.settings.sallaStore)}" target="_blank" rel="noopener" class="salla-t">🛍️ متجرنا على سلة</a>`:''}<span class="own-only"> · </span><a class="own-only" data-act="ownerlogout" style="cursor:pointer;opacity:.7">🔓 خروج المالك</a></div><div class="foot-sa no-ei"><span class="sa-f" aria-hidden="true">🇸🇦</span><span>فكرة وتنفيذ طالبة جامعية سعودية</span></div></footer>`}
-function startBanner(){const el=$('#adBanner');if(!el)return;const ads=S.ads.filter(a=>a.on&&!(sdOff()&&/^eilan:\/\/studio/.test(a.go||'')));if(!ads.length){el.parentElement.remove();return}
+function startBanner(){const el=$('#adBanner');if(!el)return;const ads=S.ads.filter(a=>a.on&&!(sdOff()&&/^eilan:\/\/studio/.test(a.go||''))&&!(wtOff()&&/^eilan:\/\/watch/.test(a.go||'')));if(!ads.length){el.parentElement.remove();return}
   el.innerHTML=`<span class="ad-lbl">AD · إعلان</span>`+ads.map((a,i)=>`<div class="adslide ${i?'':'on'}" style="background:linear-gradient(120deg,${a.c[0]},${a.c[1]})"><span class="ae">${a.icon}</span><div><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div><button class="btn" style="background:#fff;color:#07080C;border:0" data-go="${a.go}">${esc(a.cta)} ←</button></div>`).join('')+`<div class="ad-dots">${ads.map((a,i)=>`<i class="${i?'':'on'}" data-act="slide" data-i="${i}"></i>`).join('')}</div>`;
   let i=0;const t=setInterval(()=>showSlide(++i%ads.length),5000);CLEAN.push(()=>clearInterval(t))}
 function showSlide(i){$$('.adslide').forEach((s,j)=>s.classList.toggle('on',j===i));$$('.ad-dots i').forEach((s,j)=>s.classList.toggle('on',j===i))}
@@ -4439,7 +4444,7 @@ function showAd(a){lastAd=Date.now();const el=$('#adpop');el.style.background=`l
   el.innerHTML=`<div class="in"><span class="ad-lbl" style="right:auto;left:auto;top:12px;right:14px;position:absolute">إعلان</span><button class="x" data-act="adclose">${I.x}</button><div class="ae">${a.icon}</div><h4>${esc(a.title)}</h4><p>${esc(a.text)}</p><button class="btn sm" style="background:#fff;color:#07080C;border:0" data-act="adgo" data-u="${esc(a.go)}">${esc(a.cta)} ←</button></div><div class="bar"></div>`;
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');clearTimeout(adT);adT=setTimeout(hideAd,12000)}
 function hideAd(){$('#adpop').classList.remove('show');lastAd=Date.now()}
-setInterval(()=>{if(!S.settings.adsOn)return;const ads=S.ads.filter(a=>a.on&&!(sdOff()&&/^eilan:\/\/studio/.test(a.go||'')));if(!ads.length||$('#modal.open')||$('#adpop.show')||$('#aipanel.open'))return;if(Date.now()-lastAd>=S.settings.adInterval*1000)showAd(ads[adIdx++%ads.length])},1000);
+setInterval(()=>{if(!S.settings.adsOn)return;const ads=S.ads.filter(a=>a.on&&!(sdOff()&&/^eilan:\/\/studio/.test(a.go||''))&&!(wtOff()&&/^eilan:\/\/watch/.test(a.go||'')));if(!ads.length||$('#modal.open')||$('#adpop.show')||$('#aipanel.open'))return;if(Date.now()-lastAd>=S.settings.adInterval*1000)showAd(ads[adIdx++%ads.length])},1000);
 
 /* ---------- GLOBAL EVENTS ---------- */
 const ACT={

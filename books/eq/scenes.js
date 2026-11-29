@@ -347,9 +347,9 @@ wave(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.
    st.n=nh>0?K.clamp(Math.round(nh),1,8):lam>0?K.clamp(Math.round(2*K.clamp(.6/(.25+K.lg(lam,.1)*1.2),.1,2)/1),1,8):3;st.k=stand?st.n*ph/LS:K.clamp(2*ph/(.08+K.lg(lam||1,.2)*.4),8,60);st.w=K.clamp(3+K.lg(Math.abs(f)||1,.5)*8,3,14);st.A=K.clamp(.022+K.lg(A,.005)*.025,.02,.045);
    masses.forEach((d,i)=>d.visible=i<K.clamp(Math.round(1+K.lg(pick(v,['Ften','wlF'],2),.1)*3),1,5));card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H));
    for(let i=0;i<=NS;i++){const x=LS*i/NS;pts[i].y=SY+(stand?st.A*Math.sin(st.k*x):0)}rebuild();drawOsc(0)},
-  tick(t,dt){const on=vibP.visible!==false&&genP.visible!==false,sOn=strP.visible!==false;const a=on?1:0;peg.position.y=a*st.A*.25*Math.sin(st.w*t);
+  tick(t,dt){const on=vibP.visible!==false&&genP.visible!==false&&K.on!==false,sOn=strP.visible!==false;const a=on?1:0;peg.position.y=a*st.A*.25*Math.sin(st.w*t);
    if(sOn&&dt){for(let i=0;i<=NS;i++){const x=LS*i/NS,e=1-Math.pow(i/NS,8);pts[i].y=SY+a*(stand?st.A*Math.sin(st.k*x)*Math.cos(st.w*t):st.A*Math.sin(st.k*x-st.w*t)*e*Math.min(1,x/.03))}rebuild()}
-   if(oscP.visible!==false&&dt&&(fc++%3===0))drawOsc(on?t:0)}}},
+   if(oscP.visible!==false&&(fc++%3===0))drawOsc(on?t:0)}}},
 
 /* ===== charges & fields ===== */
 charges(K,eq){const T=K.THREE,root=new T.Group();const mk=(mat,sign)=>{const g=new T.Group();g.add(K.cyl(.035,.045,.02,K.paper2));g.add(K.cyl(.005,.005,.14,K.dark,{edge:false}));const s=K.sph(.05,mat,{center:true});s.position.y=.19;g.add(s);const c=K.card(.05,.05,(x,W,H)=>K.txt(x,sign,W/2,H/2,300,sign==='+'?'#C8463C':'#1E44C8',true,'center',true),{bg:'#ffffff'});c.position.set(0,.25,0);g.add(c);return g};

@@ -191,7 +191,7 @@ function liveBtn(){const b=$('#livebtn'),box=$('#livestep');if(!b||!box)return;c
  if(n===0){box.classList.add('hide');b.classList.remove('hide');b.innerHTML=cur.setStep?(rtl()?'▶️ شاهد التفاعل خطوة بخطوة':'▶️ Watch the reaction step by step'):(rtl()?'▶️ شاهد المعادلة تشتغل خطوة بخطوة':'▶️ Watch the equation work step by step');return}
  b.classList.add('hide');box.classList.remove('hide');const txt=A.html?S[n-1]:esc(S[n-1]);
  box.innerHTML=`<div class="lsdots">${S.map((_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div><div class="lstxt"><b>${rtl()?'الخطوة':'Step'} ${n} / ${N}:</b> ${txt}</div><div class="lsbtns">${n<N?`<button data-ls="next" class="g">${rtl()?'الخطوة التالية ⬅':'Next step ➜'}</button>`:''}<button data-ls="again">${rtl()?'↺ من البداية':'↺ Start again'}</button></div>`}
-document.addEventListener('click',ev=>{const A=LV();if(!A)return;if(ev.target.closest('#livebtn')){A.set(1);liveBtn();return}const x=ev.target.closest('[data-ls]');if(!x)return;if(x.dataset.ls==='next')A.set(A.get()+1);else{A.set(0);setTimeout(()=>{A.set(1);liveBtn()},300)}liveBtn()});
+document.addEventListener('click',ev=>{const A=LV();if(!A)return;if(ev.target.closest('#livebtn')){if(LAB.on){LAB.power=true;LAB.sel=-1;setTimeout(()=>{tray();labInfo()},0)}A.set(1);liveBtn();return}const x=ev.target.closest('[data-ls]');if(!x)return;if(x.dataset.ls==='next')A.set(A.get()+1);else{A.set(0);setTimeout(()=>{A.set(1);liveBtn()},300)}liveBtn()});
 function tray(){const box=$('#tray');if(!box||!PS.kids.length){box&&box.classList.add('hide');return}box.classList.remove('hide');const e=LIST[idx];
  const rem=[...PS.removed].map(i=>PS.kids[i]).filter(Boolean).sort((a,b)=>(need(b.userData.part)?1:0)-(need(a.userData.part)?1:0)||a.userData.idx-b.userData.idx);
  const ess=PS.kids.filter(k=>need(k.userData.part)),missE=rem.filter(k=>need(k.userData.part));let msg;
@@ -217,7 +217,7 @@ function resize(){const W=window.innerWidth,H=window.innerHeight;R3.setSize(W,H,
 window.addEventListener('resize',resize);
 let last=performance.now();function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  for(let i=tweens.length-1;i>=0;i--){const tw=tweens[i];const el=now-tw.t0;tw.fn(el);if(el>=tw.dur){tweens.splice(i,1);tw.done&&tw.done()}}
- if(cur&&cur.tick&&!PS.stopped)try{const pw=labPower();K.on=pw;if(LAB.on?pw:(cur.setStep||GL.step>=GL.run))cur.tick(now/1000,dt);else cur.tick(0,0)}catch(err){}
+ if(cur&&cur.tick&&!PS.stopped)try{const pw=labPower();K.on=pw;if(LAB.on?pw&&(cur.setStep||GL.step===0||GL.step>=GL.run):(cur.setStep||GL.step>=GL.run))cur.tick(now/1000,dt);else cur.tick(0,0)}catch(err){}
  if(LAB.on&&(LAB.fc=(LAB.fc||0)+1)%15===0)labInfo();
  if(drag)drag.k.position.y+=((.035)-drag.k.position.y)*Math.min(1,dt*10);
  updCam(dt);R3.render(scene,camera);requestAnimationFrame(loop)}
@@ -411,7 +411,7 @@ function labEnter(build){const e=LIST[idx];if(!e||!cur)return;LAB.on=true;LAB.bu
  const W=window.innerWidth,H=window.innerHeight;camera.setViewOffset(W,H,0,0,W,H);camera.updateProjectionMatrix();labCam();
  try{const d=document.documentElement;(d.requestFullscreen||d.webkitRequestFullscreen||(()=>{})).call(d)}catch(err){}
  $('#labn').textContent=strip(L(e.n));$('#labf').innerHTML=htmlF(e.f);const hp=$('#labhelp');hp.classList.remove('gone');clearTimeout(LAB.ht);LAB.ht=setTimeout(()=>hp.classList.add('gone'),6000);
- refreshModel();tray();labInfo();resize()}
+ refreshModel();tray();labInfo();resize();liveBtn()}
 function labExit(){if(!LAB.on)return;LAB.on=false;const TP=Math.PI*2;rig.th=((rig.th%TP)+TP*1.5)%TP-TP/2;rig.tth=rig.th;try{PS.build=localStorage.getItem('eq-build')!=='0'}catch(err){PS.build=true}document.body.classList.remove('lab','labcalc');labFloor.visible=false;book.visible=true;book.add(modelAnchor);rig.tty=.05;rig.ttz=.06;
  try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(err){}
  mountModel(LIST[idx]);refreshModel();resize();setMode('book')}

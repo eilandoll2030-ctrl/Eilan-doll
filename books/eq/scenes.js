@@ -351,13 +351,55 @@ wave(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.
    if(sOn&&dt){for(let i=0;i<=NS;i++){const x=LS*i/NS,e=1-Math.pow(i/NS,8);pts[i].y=SY+a*(stand?st.A*Math.sin(st.k*x)*Math.cos(st.w*t):st.A*Math.sin(st.k*x-st.w*t)*e*Math.min(1,x/.03))}rebuild()}
    if(oscP.visible!==false&&(fc++%3===0))drawOsc(on?t:0)}}},
 
-/* ===== charges & fields ===== */
-charges(K,eq){const T=K.THREE,root=new T.Group();const mk=(mat,sign)=>{const g=new T.Group();g.add(K.cyl(.035,.045,.02,K.paper2));g.add(K.cyl(.005,.005,.14,K.dark,{edge:false}));const s=K.sph(.05,mat,{center:true});s.position.y=.19;g.add(s);const c=K.card(.05,.05,(x,W,H)=>K.txt(x,sign,W/2,H/2,300,sign==='+'?'#C8463C':'#1E44C8',true,'center',true),{bg:'#ffffff'});c.position.set(0,.25,0);g.add(c);return g};
- const a=K.place(root,mk(K.red,'+'),-.22,0),b=K.place(root,mk(K.blue,'−'),.22,0);const lines=[];
- for(let i=-3;i<=3;i++){if(!i)continue;const pts=[];for(let k=0;k<=20;k++){const x=-.17+k/20*.34;pts.push([x,.19+i*.035*Math.sin(k/20*Math.PI)*1.6,i*.012])}const l=K.tube(pts,.0016,K.dark,{seg:30});root.add(l);lines.push(l)}
- const sparks=[];for(let i=0;i<6;i++){const s=K.sph(.007,K.gold,{hull:false,edge:false,center:true});root.add(s);sparks.push({s,o:i/6,lane:i%6-2.5})}
- return{root,update(v){const q=pick(v,['q','q1','Ef'],1e-6);const sc=1+K.lg(Math.abs(q)*1e6,1)*.5;a.children[0].children[2].scale.setScalar(sc);b.children[0].children[2].scale.setScalar(sc)},
-  tick(t){sparks.forEach(p=>{const k=(t*.3+p.o)%1;const x=-.17+k*.34;p.s.position.set(x,.19+p.lane*.035*Math.sin(k*Math.PI)*1.6/1.2,p.lane*.012)})}}},
+/* ===== charges & fields: مختبر الكهرباء الساكنة الواقعي — مولّد فان دي غراف بقبة كروم وشرارات، كرتين معدنيتين على حوامل أكريليك، كشّاف كهربائي بورقتي ذهب، طبق زيت وبذور تصطف مع خطوط المجال ===== */
+charges(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.MeshPhysicalMaterial({color:c,roughness:o.r??.3,metalness:o.m??0,clearcoat:o.cc??.6,clearcoatRoughness:o.ccr??.15,transparent:!!o.op,opacity:o.op??1,depthWrite:o.op?false:true,side:o.ds?T.DoubleSide:T.FrontSide,emissive:o.e??0,emissiveIntensity:o.ei??1});m.userData.env=o.env??1.2;return m};
+ const ph=Math.PI,chrome=PM(0xeef1f6,{r:.08,m:1,cc:.9,env:2}),acryl=PM(0xe8f4ff,{r:.05,op:.35,cc:1,env:2}),dark=PM(0x1b1d22,{r:.4,cc:.9}),brass=PM(0xc9a227,{r:.22,m:.9,env:1.5}),gold=PM(0xf2c14e,{r:.2,m:1,ds:1,env:1.8}),glassM=PM(0xe4f2ff,{r:.04,op:.16,cc:1,ds:1,env:2.2});
+ const tag=(s,c)=>{const cd=K.card(.035,.035,(x,W,H)=>K.txt(x,s,W/2,H/2,300,c,true,'center',true),{bg:'#ffffff'});return cd};
+ /* 1) مولّد فان دي غراف */
+ const vg=new T.Group();const vb=new T.Mesh(new T.BoxGeometry(.15,.05,.13),PM(0x2a2e38,{r:.35,m:.3,cc:.9}));vb.position.y=.025;vb.castShadow=true;vg.add(vb);
+ const sw=K.box(.02,.012,.006,PM(0xd8262c,{r:.3}),{edge:false});sw.position.set(.04,.025,.066);vg.add(sw);const led=new T.Mesh(new T.SphereGeometry(.004,10,8),PM(0x33ff88,{e:0x33ff88,ei:0}));led.position.set(-.04,.03,.066);vg.add(led);
+ const col=new T.Mesh(new T.CylinderGeometry(.032,.032,.3,32,1,true),acryl);col.position.y=.2;vg.add(col);
+ const belt=new T.Mesh(new T.BoxGeometry(.03,.29,.006),PM(0x6b4a2b,{r:.8,cc:0}));belt.position.y=.2;vg.add(belt);const bt=K.canvasTex(32,256,(x,w,h)=>{x.fillStyle='#6b4a2b';x.fillRect(0,0,w,h);x.fillStyle='#4a3220';for(let i=0;i<h;i+=16)x.fillRect(0,i,w,4)});bt.wrapT=T.RepeatWrapping;belt.material=new T.MeshStandardMaterial({map:bt,roughness:.85});
+ const dome=new T.Mesh(new T.SphereGeometry(.075,48,32),chrome);dome.position.y=.41;dome.castShadow=true;vg.add(dome);
+ const vgP=K.place(root,vg,-.27,-.3);
+ /* عصا التفريغ الموصولة بالأرض */
+ const wd=new T.Group();const wb=K.cyl(.035,.04,.012,dark,{edge:false,seg:24});wd.add(wb);const wr=K.cyl(.005,.005,.3,acryl,{edge:false,seg:12});wr.position.y=.012;wd.add(wr);const ws=new T.Mesh(new T.SphereGeometry(.028,32,24),chrome);ws.position.y=.34;wd.add(ws);
+ const gw=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,.33,0),new T.Vector3(.05,.25,.02),new T.Vector3(.07,.06,.04),new T.Vector3(.1,.004,.06)]),20,.0022,6),PM(0x1f7a3a,{r:.6}));wd.add(gw);
+ K.place(root,wd,-.07,-.3);
+ const arcM=new T.MeshBasicMaterial({color:0xcfe4ff,transparent:true,opacity:.95});let arc=new T.Mesh(new T.BufferGeometry(),arcM);root.add(arc);const A0=new T.Vector3(-.27+.06,.42,-.3),A1=new T.Vector3(-.07-.022,.345,-.3);
+ const glow=new T.PointLight(0x9fc4ff,0,.6);glow.position.set(-.17,.4,-.3);root.add(glow);
+ /* 2) كرتان معدنيتان على حوامل أكريليك فوق مسطرة */
+ const sp=new T.Group();const rail=K.box(.5,.012,.05,PM(0xd9b77c,{r:.7,cc:.2}),{edge:false});sp.add(rail);
+ const rtx=K.canvasTex(1024,64,(x,w,h)=>{x.fillStyle='#e2c48e';x.fillRect(0,0,w,h);x.fillStyle='#26282f';x.font='bold 22px sans-serif';for(let c=0;c<=50;c++){const X=12+c*20;x.fillRect(X,0,c%5?1.5:3,c%10?14:26);if(!(c%10))x.fillText(String(c),X+4,50)}});const rtop=new T.Mesh(new T.PlaneGeometry(.5,.05),new T.MeshStandardMaterial({map:rtx,roughness:.7}));rtop.rotation.x=-ph/2;rtop.position.y=.0125;sp.add(rtop);
+ const stand=(mat,s,c)=>{const g=new T.Group();g.add(K.cyl(.022,.026,.01,dark,{edge:false,seg:24}));const r=K.cyl(.004,.004,.13,acryl,{edge:false,seg:10});r.position.y=.01;g.add(r);const b=new T.Mesh(new T.SphereGeometry(.03,40,28),mat);b.position.y=.165;b.castShadow=true;g.add(b);const tg=tag(s,c);tg.position.set(0,.215,0);g.add(tg);g.userData.ball=b;g.position.y=.012;sp.add(g);return g};
+ const sA=stand(PM(0xd9dde3,{r:.1,m:1,cc:.9,env:2}),'+','#C8463C'),sB=stand(PM(0xd9dde3,{r:.1,m:1,cc:.9,env:2}),'−','#1E44C8');
+ const fl=[];const flM=PM(0x7dffb2,{op:.55,e:0x7dffb2,ei:.8});for(let i=0;i<8;i++){const m=new T.Mesh(new T.BufferGeometry(),flM);sp.add(m);fl.push(m)}
+ const spP=K.place(root,sp,0,.12);
+ /* 3) الكشّاف الكهربائي بورقتي ذهب */
+ const es=new T.Group();const eb=K.cyl(.045,.05,.014,PM(0x5a3b22,{r:.6,cc:.4}),{edge:false,seg:32});es.add(eb);const jar=new T.Mesh(new T.CylinderGeometry(.042,.042,.13,40,1,true),glassM);jar.position.y=.079;es.add(jar);const cap=new T.Mesh(new T.CylinderGeometry(.045,.045,.012,40),PM(0x2a2e38,{r:.4,cc:.8}));cap.position.y=.15;es.add(cap);
+ const erod=K.cyl(.003,.003,.12,brass,{edge:false,seg:10});erod.position.y=.07;es.add(erod);const eball=new T.Mesh(new T.SphereGeometry(.016,28,20),brass);eball.position.y=.2;es.add(eball);
+ const leafG=new T.PlaneGeometry(.012,.05);leafG.translate(0,-.025,0);const L1=new T.Mesh(leafG,gold),L2=new T.Mesh(leafG,gold);[L1,L2].forEach(l=>{l.position.y=.078;es.add(l)});
+ es.scale.setScalar(1.35);const esP=K.place(root,es,.3,-.3);
+ /* 4) طبق زيت فيه بذور تصطف مع المجال */
+ const od=new T.Group();const dish=new T.Mesh(new T.CylinderGeometry(.11,.11,.018,48,1,true),glassM);dish.position.y=.009;od.add(dish);const dbt=new T.Mesh(new T.CircleGeometry(.11,48),glassM);dbt.rotation.x=-ph/2;dbt.position.y=.001;od.add(dbt);
+ const oil=new T.Mesh(new T.CylinderGeometry(.108,.108,.008,48),PM(0xe8c35a,{op:.45,r:.1,cc:1}));oil.position.y=.006;od.add(oil);
+ const eA=K.cyl(.012,.012,.01,PM(0xb87333,{r:.3,m:.9}),{edge:false,seg:20});eA.position.set(-.05,.003,0);od.add(eA);const eB=K.cyl(.012,.012,.01,PM(0xb87333,{r:.3,m:.9}),{edge:false,seg:20});eB.position.set(.05,.003,0);od.add(eB);
+ const seedG=new T.CapsuleGeometry(.0012,.007,3,6);seedG.rotateZ(ph/2);const seedM=K.M(0x3b2a18,{r:.8});const seeds=[];for(let i=0;i<150;i++){const a=Math.random()*ph*2,r=Math.sqrt(Math.random())*.1;const sd=new T.Mesh(seedG,seedM);sd.position.set(Math.cos(a)*r,.011,Math.sin(a)*r);sd.rotation.y=Math.random()*ph;od.add(sd);seeds.push(sd)}
+ const odP=K.place(root,od,.27,.38);
+ /* 5) بطاقة المعادلة */
+ const card=K.card(.28,.1,()=>{});K.place(root,card,-.22,.4);
+ const st={d:.24,q:.5,ang:.5,align:1,arcT:0};
+ const fieldDir=(x,z,dx)=>{const ax=x+dx,bx=x-dx;const ra=Math.hypot(ax,z)**3+1e-6,rb=Math.hypot(bx,z)**3+1e-6;return Math.atan2(z/ra-z/rb,ax/ra-bx/rb)};
+ const buildLines=()=>{const h=st.d/2-.032;fl.forEach((m,i)=>{const a=(i/(fl.length)-.5)*ph*1.3;const pts=[];for(let k=0;k<=24;k++){const u=k/24;const x=-h+u*2*h;const bow=Math.sin(u*ph)*Math.sin(a)*(.05+st.d*.25);pts.push(new T.Vector3(x,.177+bow*Math.cos(a*.6)*.9,Math.sin(a)*Math.sin(u*ph)*.05*Math.cos(a)))}m.geometry.dispose();m.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),24,.0011,5,false)})};
+ const newArc=()=>{const pts=[];const n=10;for(let i=0;i<=n;i++){const p=A0.clone().lerp(A1,i/n);if(i&&i<n)p.add(new T.Vector3((Math.random()-.5)*.02,(Math.random()-.5)*.03,(Math.random()-.5)*.02));pts.push(p)}arc.geometry.dispose();arc.geometry=new T.TubeGeometry(new T.CatmullRomCurve3(pts),30,.0018,4,false)};
+ return{root,update(v){const r=pick(v,['r12','r','dsep','xd'],.1),q=pick(v,['q','q1','q2'],1e-6),E=pick(v,['Ef','Vv','Vab'],1000);st.d=K.clamp(.12+K.lg(r,.01)*.16,.12,.42);st.q=K.clamp(.25+K.lg(Math.abs(q),1e-9)*.25,.2,1);st.ang=K.clamp(.15+K.lg(Math.abs(E)||1,10)*.12,.12,.7)*st.q*1.4;
+   sA.position.x=-st.d/2;sB.position.x=st.d/2;const bs=.8+st.q*.35;sA.userData.ball.scale.setScalar(bs);sB.userData.ball.scale.setScalar(bs);buildLines();
+   seeds.forEach(s=>{s.userData.tgt=fieldDir(s.position.x,s.position.z,.05)});card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H))},
+  tick(t,dt){const on=vgP.visible!==false&&K.on!==false;led.material.emissiveIntensity=on?2.5:0;bt.offset.y=on?(t*1.5)%1:bt.offset.y;
+   st.arcT-=dt;const showArc=on&&Math.sin(t*7)+Math.sin(t*2.3)>.6;arc.visible=showArc;if(showArc&&st.arcT<=0){newArc();st.arcT=.06}glow.intensity=showArc?.9:0;
+   const la=esP.visible!==false?(on?st.ang:st.ang*.15):0;L1.rotation.z=la*(1+Math.sin(t*9)*.03);L2.rotation.z=-la*(1+Math.sin(t*9+1)*.03);
+   const k=Math.min(1,dt*2.5+(dt?0:1));seeds.forEach(s=>{const tg=s.userData.tgt??0;s.rotation.y+=((-tg)-s.rotation.y)*k*(on?1:.0)});
+   fl.forEach(m=>{m.visible=spP.visible!==false});flM.emissiveIntensity=.5+.4*Math.sin(t*3)}}},
 
 /* ===== circuit ===== */
 circuit(K,eq){const T=K.THREE,root=new T.Group();const wc=document.createElement('canvas');wc.width=512;wc.height=512;const wg=wc.getContext('2d');wg.fillStyle='#c79a63';wg.fillRect(0,0,512,512);for(let i=0;i<90;i++){wg.strokeStyle=`rgba(${120+Math.random()*30|0},${80+Math.random()*20|0},40,${.15+Math.random()*.25})`;wg.lineWidth=1+Math.random()*3;wg.beginPath();const y0=Math.random()*512;wg.moveTo(0,y0);for(let x=0;x<=512;x+=32)wg.lineTo(x,y0+Math.sin(x*.02+i)*6);wg.stroke()}const wt=new T.CanvasTexture(wc);wt.colorSpace=T.SRGBColorSpace;const woodM=new T.MeshPhysicalMaterial({map:wt,roughness:.55,clearcoat:.5,clearcoatRoughness:.3});woodM.userData.env=.7;const board=K.box(.72,.016,.5,woodM);K.place(root,board,0,0);

@@ -11,7 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SRC = (ROOT / "index.html").read_text(encoding="utf-8")
 OUT = ROOT / "games" / "video"; OUT.mkdir(parents=True, exist_ok=True)
 BUILD = ROOT / "games" / "video-src" / ".build"; BUILD.mkdir(exist_ok=True)
-GAMES = ["jasoos", "meenfina", "couples", "qulha", "lawkunt", "jawib", "guess", "memory", "xo", "catch", "snake", "lahad", "family", "bahar", "mashaer", "nisf"]
+GAMES = ["rasm", "jasoos", "meenfina", "couples", "qulha", "lawkunt", "jawib", "guess", "memory", "xo", "catch", "snake", "lahad", "family", "bahar", "mashaer", "nisf"]
 FPS, W, H = 30, 1280, 720
 
 pat = json.loads(re.search(r"const CUBE_PAT=(\{.*?\});", SRC).group(1))
@@ -69,7 +69,8 @@ def render(game, port):
             ff.stdin.write(pg.screenshot(type="jpeg", quality=92))
         ff.stdin.close(); assert ff.wait() == 0
         b.close()
-    music(wav, n / FPS)
+    import music as M  # per-game original music (games/video-src/music.py)
+    M.make(wav, n / FPS, game)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", str(final_tmp)], check=True)
     os.replace(final_tmp, OUT / f"{game}.mp4"); tmp.unlink(); wav.unlink()

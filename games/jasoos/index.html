@@ -137,7 +137,14 @@ body{font-family:'Tajawal',system-ui,sans-serif;color:var(--mint);overflow:hidde
 .role.flip .in{transform:rotateY(180deg)}
 .role .fc{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;border:1.5px solid rgba(216,255,230,.2);box-shadow:0 30px 70px rgba(0,0,0,.5)}
 .role .bk{background:linear-gradient(160deg,#251147,#0B1F5E 60%,#07341F)}
-.role .bk svg{width:42%;filter:drop-shadow(0 14px 20px rgba(0,0,0,.5))}
+.role .bk{background:radial-gradient(70% 45% at 50% 40%,rgba(30,68,200,.35),transparent 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px),linear-gradient(160deg,#251147,#0B1F5E 60%,#07341F)}
+.role .bk .spyart{width:72%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55));animation:peek 3.2s ease-in-out infinite}
+@keyframes peek{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(-10px) rotate(-4deg)}65%{transform:translateX(10px) rotate(4deg)}}
+.spyart .glint{animation:glint 3.2s ease-in-out infinite}
+@keyframes glint{0%,40%{transform:rotate(25deg) translateX(0)}80%,100%{transform:rotate(25deg) translateX(280px)}}
+.spyart .sq text{font-family:'Lalezar',sans-serif;font-size:30px;fill:#FFD97A;animation:blink 2.4s infinite}
+.spyart .sq text+text{animation-delay:1.2s}
+.role .bk .stamp{font-family:'Lalezar';font-size:22px;letter-spacing:1px;color:#FFD97A;border:2px dashed rgba(255,217,122,.55);border-radius:12px;padding:2px 14px;transform:rotate(-4deg)}
 .role .fr{transform:rotateY(180deg);background:linear-gradient(160deg,#D8FFE6,#9fe3bd);color:#07341F}
 .role .fr.spy{background:linear-gradient(160deg,#2a0f33,#07080C);color:var(--gold2);border-color:rgba(255,217,122,.5)}
 .role .cat{font-weight:900;font-size:15px;padding:5px 14px;border-radius:999px;background:rgba(7,52,31,.12)}
@@ -200,7 +207,27 @@ body{font-family:'Tajawal',system-ui,sans-serif;color:var(--mint);overflow:hidde
 <section class="screen" id="roleS">
  <div class="top" id="roleTop"></div>
  <div class="role" id="role" onclick="flip()"><div class="in">
-  <div class="fc bk"><svg viewBox="0 0 100 100"><polygon points="50,30 82,47 50,64 18,47" fill="#1E44C8"/><polygon points="18,47 50,64 50,96 18,79" fill="#0F6B44"/><polygon points="50,64 82,47 82,79 50,96" fill="#4A2A8F"/><polygon points="50,6 62,12 50,18 38,12" fill="#FFD97A"/><polygon points="38,12 50,18 50,28 38,22" fill="#B8862A"/><polygon points="50,18 62,12 62,22 50,28" fill="#E2B44B"/></svg><b style="font-size:20px">اضغط عشان تقلب البطاقة</b><small>وتأكد ما أحد يطالع 👀</small></div>
+  <div class="fc bk"><svg class="spyart" viewBox="0 0 220 170" aria-hidden="true"><defs>
+<linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f45"/><stop offset="1" stop-color="#0d0f18"/></linearGradient>
+<radialGradient id="ln" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="#3a63e8"/><stop offset=".55" stop-color="#14205e"/><stop offset="1" stop-color="#07080C"/></radialGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE7A3"/><stop offset=".5" stop-color="#E2B44B"/><stop offset="1" stop-color="#9a6d1c"/></linearGradient>
+<clipPath id="cl"><circle cx="64" cy="112" r="36"/><circle cx="156" cy="112" r="36"/></clipPath></defs>
+<g class="sq"><text x="18" y="40">؟</text><text x="192" y="34">؟</text></g>
+<rect x="44" y="22" width="40" height="34" rx="9" fill="url(#bb)" stroke="#4A2A8F" stroke-width="2"/>
+<rect x="136" y="22" width="40" height="34" rx="9" fill="url(#bb)" stroke="#4A2A8F" stroke-width="2"/>
+<rect x="50" y="14" width="28" height="12" rx="5" fill="url(#gd)"/><rect x="142" y="14" width="28" height="12" rx="5" fill="url(#gd)"/>
+<rect x="90" y="40" width="40" height="44" rx="10" fill="url(#bb)" stroke="#4A2A8F" stroke-width="2"/>
+<circle cx="110" cy="52" r="7" fill="url(#gd)"/><rect x="96" y="70" width="28" height="5" rx="2.5" fill="#0F6B44"/>
+<path d="M28 112a36 36 0 0 1 16-30l20-26h0l20 26a36 36 0 0 1 16 30z" fill="url(#bb)"/>
+<path d="M120 112a36 36 0 0 1 16-30l20-26 20 26a36 36 0 0 1 16 30z" fill="url(#bb)"/>
+<circle cx="64" cy="112" r="44" fill="url(#bb)" stroke="#251147" stroke-width="3"/><circle cx="156" cy="112" r="44" fill="url(#bb)" stroke="#251147" stroke-width="3"/>
+<circle cx="64" cy="112" r="38" fill="none" stroke="url(#gd)" stroke-width="4"/><circle cx="156" cy="112" r="38" fill="none" stroke="url(#gd)" stroke-width="4"/>
+<circle cx="64" cy="112" r="36" fill="url(#ln)"/><circle cx="156" cy="112" r="36" fill="url(#ln)"/>
+<circle cx="64" cy="112" r="18" fill="none" stroke="#5B8CFF" stroke-opacity=".35" stroke-width="2"/><circle cx="156" cy="112" r="18" fill="none" stroke="#5B8CFF" stroke-opacity=".35" stroke-width="2"/>
+<g clip-path="url(#cl)"><rect class="glint" x="-60" y="60" width="26" height="110" fill="#fff" opacity=".22" transform="rotate(25 0 0)"/></g>
+<ellipse cx="50" cy="96" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 50 96)"/><ellipse cx="142" cy="96" rx="10" ry="6" fill="#fff" opacity=".55" transform="rotate(-30 142 96)"/>
+<circle cx="77" cy="126" r="3" fill="#D8FFE6" opacity=".6"/><circle cx="169" cy="126" r="3" fill="#D8FFE6" opacity=".6"/>
+</svg><span class="stamp">سرّي للغاية 🤫</span><b style="font-size:20px">اضغط عشان تقلب البطاقة</b><small>وتأكد ما أحد يطالع 👀</small></div>
   <div class="fc fr" id="face"></div>
  </div></div>
  <button class="btn green" id="hideBtn" onclick="hideRole()" style="visibility:hidden">خبّيتها ✓ مرّر الجهاز</button>

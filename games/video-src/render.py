@@ -69,7 +69,8 @@ def render(game, port):
             ff.stdin.write(pg.screenshot(type="jpeg", quality=92))
         ff.stdin.close(); assert ff.wait() == 0
         b.close()
-    music(wav, n / FPS)
+    import music as M  # per-game original music (games/video-src/music.py)
+    M.make(wav, n / FPS, game)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(tmp), "-i", str(wav), "-map", "0:v", "-map", "1:a", "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", str(final_tmp)], check=True)
     os.replace(final_tmp, OUT / f"{game}.mp4"); tmp.unlink(); wav.unlink()

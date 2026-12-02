@@ -25,7 +25,11 @@ export const PARTS={
   P('جهاز السقوط الحر','Free-fall apparatus','مغناطيس كهربائي يمسك الكرة ويفلتها، ومؤقّت يحسب زمن السقوط','an electromagnet holds and drops the ball while a timer measures the fall',proj?{}:{e:1,pw:1,s:['h','H']}),
   P('الكرة','Ball','الكرة المقذوفة، وظلالها تبيّن مكانها كل لحظة','the launched ball, with ghost images showing where it is at equal times'),
   P('صينية الرمل','Sand tray','مكان هبوط الكرة','where the ball lands'),CARD]},
- wheel:()=>[P('العجلة','Wheel','الجسم اللي يدور','the body that spins',{e:1,s:['Ir','I','m']}),P('التروس','Gears','تنقل الدوران من ترس لآخر','pass the rotation from gear to gear')],
+ wheel:()=>[P('القاعدة والحامل','Base and bearings','قاعدة حديد ومحامل تدور عليها الحدّافة','an iron base with bearings for the flywheel',{b:1}),
+  P('الحدّافة','Flywheel','عجلة فولاذ ثقيلة تدور، اضغط عليها في الصفحة الكاملة عشان تنطلق','a heavy steel wheel; tap it in full screen to release it',{e:1,pw:1,s:['Ir','I','m']}),
+  P('الخيط والثقل','String and falling mass','الثقل النازل يلف الخيط ويعطي العجلة عزم','the falling mass unwinds the string and gives the wheel a torque'),
+  P('التروس','Gears','ترس كبير يدير ترس صغير أسرع منه','a big gear turns a small gear faster'),
+  P('عدّاد الدوران','Tachometer','حسّاس ضوئي يحسب عدد اللفات في الدقيقة','an optical sensor counts the revolutions per minute'),CARD],
  orbit:()=>[P('الشمس والكواكب','Sun and planets','الكتلة الكبيرة اللي تجذب الكواكب','the big mass that pulls the planets',{e:1,s:['M','Mp','Msun']})],
  pendulum:eq=>{const spr=eq.ins.some(k=>['k','ks1','ks2','plms'].includes(k))||eq.out==='k'||/spring|نابض/i.test(eq.n[1]+eq.n[0]);return[
   P('حامل المختبر','Lab stand','قاعدة حديد وعمود وذراع يتعلّق فيه البندول والنابض','an iron base, rod and arm that hold the pendulum and the spring',{b:1}),

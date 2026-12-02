@@ -171,14 +171,48 @@ fall(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.
    else{ball.visible=false;ghosts.forEach(g=>g.visible=false);if(!on||!fOn)return;coil.material.emissive.setHex(0x331100);
     if(st.wait>0){st.wait-=dt;if(st.wait<=0){st.ft=0;fball.position.y=.016+.013+st.fh}return}st.ft+=dt*.8;const k=Math.min(st.ft,st.fdur);fball.position.y=.016+.013+st.fh-.5*st.g*k*k;drawT(k/st.fdur*st.tReal,K.L('زمن السقوط','fall time'));if(k>=st.fdur){drawT(st.tReal,K.L('زمن السقوط','fall time'));st.wait=1.1}}}}},
 
-/* ===== wheel / rotation / gears ===== */
-wheel(K,eq){const T=K.THREE,root=new T.Group();const stand=new T.Group();stand.add(K.box(.36,.015,.14,K.paper2));[-.06,.06].forEach(z=>{const p=K.box(.02,.2,.02);p.position.set(0,.015,z);stand.add(p)});
- const wh=new T.Group();wh.position.y=.2;const rim=K.tor(.13,.012,K.paper,{hull:1.12});wh.add(rim);for(let i=0;i<6;i++){const s=K.box(.006,.13,.006,K.dark,{edge:false});s.rotation.z=i/6*Math.PI*2;wh.add(s)}const hub=K.cyl(.02,.02,.04,K.metal);hub.rotation.x=Math.PI/2;hub.position.z=-.02;wh.add(hub);
- const mass=K.sph(.018,K.red);mass.position.set(.13,0,0);wh.add(mass);stand.add(wh);K.place(root,stand,-.08,0);
- const gear=(R,n,mat)=>{const s=new T.Shape();for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2,r=i%2?R:R*.82;const a2=a+Math.PI/(n*2);i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r);s.lineTo(Math.cos(a2)*r,Math.sin(a2)*r)}const g=new T.ExtrudeGeometry(s,{depth:.02,bevelEnabled:false});return K.sk(g,mat)};
- const g1=gear(.07,12,K.blueL),g2=gear(.045,8,K.greenL);const gs=new T.Group();g1.position.set(0,.09,0);g2.position.set(.112,.09,0);gs.add(g1,g2);const gb=K.box(.24,.012,.06,K.paper2);gs.add(gb);[0,.112].forEach(x=>{const p=K.cyl(.005,.005,.09,K.dark,{edge:false});p.position.set(x,0,.01);gs.add(p)});K.place(root,gs,.18,.32);
- const tau=K.tor(.17,.005,K.red,{arc:Math.PI*1.2});tau.position.y=.2;tau.rotation.z=.3;stand.add(tau);
- const st={w:2};return{root,update(v){const w=pick(v,['w','w0','f','alpha'],2);st.w=K.clamp(K.lg(w,.5)*8,.4,6)},tick(t,dt){wh.rotation.z-=st.w*dt;g1.rotation.z+=st.w*dt*.6;g2.rotation.z-=st.w*dt*.6*12/8}}},
+/* ===== wheel / rotation / gears: مختبر الدوران الواقعي — حدّافة فولاذ على محمل بخيط ملفوف وثقل نازل، تروس فولاذ متعاشقة على لوح أكريليك بذراع تدوير، عدّاد دوران رقمي ===== */
+wheel(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.MeshPhysicalMaterial({color:c,roughness:o.r??.3,metalness:o.m??0,clearcoat:o.cc??.6,clearcoatRoughness:o.ccr??.15,transparent:!!o.op,opacity:o.op??1,depthWrite:o.op?false:true,side:o.ds?T.DoubleSide:T.FrontSide,emissive:o.e??0,emissiveIntensity:o.ei??1});m.userData.env=o.env??1.2;return m};
+ const ph=Math.PI,steel=PM(0xb9c0c9,{r:.22,m:.95,cc:.5,env:1.6}),chrome=PM(0xe8ecf2,{r:.1,m:1,cc:.8,env:1.8}),iron=PM(0x2a2d33,{r:.45,m:.6,cc:.8}),brass=PM(0xc9a227,{r:.22,m:.9,env:1.5}),acryl=PM(0xe8f4ff,{r:.05,op:.3,cc:1,ds:1,env:2}),dark=PM(0x1b1d22,{r:.4,cc:.9});
+ const WX=-.17,WY=.25,WZ=-.12;
+ /* 1) القاعدة والحامل */
+ const base=new T.Group();const bp=new T.Mesh(new T.BoxGeometry(.3,.022,.16),iron);bp.position.set(WX,.011,WZ);bp.castShadow=true;base.add(bp);
+ [-.045,.045].forEach(z=>{const up=new T.Mesh(new T.BoxGeometry(.03,WY-.01,.016),iron);up.position.set(WX,.022+(WY-.022)/2,WZ+z);up.castShadow=true;base.add(up);const br=new T.Mesh(new T.CylinderGeometry(.016,.016,.02,24),chrome);br.rotation.x=ph/2;br.position.set(WX,WY,WZ+z);base.add(br)});
+ K.place(root,base,0,0);
+ /* 2) الحدّافة */
+ const fw=new T.Group();fw.position.set(WX,WY,WZ);const wh=new T.Group();fw.add(wh);
+ const rimG=new T.CylinderGeometry(.12,.12,.024,64,1,true);const rim=new T.Mesh(rimG,steel);rim.rotation.x=ph/2;wh.add(rim);const ring=new T.Mesh(new T.RingGeometry(.1,.12,64),steel);[.012,-.012].forEach(z=>{const r=ring.clone();r.position.z=z;if(z<0)r.rotation.y=ph;wh.add(r)});
+ for(let i=0;i<5;i++){const s=new T.Mesh(new T.BoxGeometry(.012,.09,.01),steel);s.position.y=.055;const g=new T.Group();g.add(s);g.rotation.z=i/5*ph*2;wh.add(g)}
+ const hub=new T.Mesh(new T.CylinderGeometry(.022,.022,.04,32),brass);hub.rotation.x=ph/2;wh.add(hub);const axle=new T.Mesh(new T.CylinderGeometry(.006,.006,.12,16),chrome);axle.rotation.x=ph/2;wh.add(axle);
+ const spool=new T.Mesh(new T.CylinderGeometry(.014,.014,.02,24),PM(0x5a3b22,{r:.6}));spool.rotation.x=ph/2;spool.position.z=.03;wh.add(spool);const flag=K.box(.012,.02,.004,PM(0xd8262c,{r:.3}),{edge:false});flag.position.set(0,.121,0);wh.add(flag);
+ const fwP=K.place(root,fw,0,0);
+ /* 3) الخيط والثقل النازل */
+ const fm=new T.Group();const strM=PM(0xf1e7cf,{r:.9,cc:0});const str=K.cyl(.0011,.0011,1,strM,{edge:false,seg:6});str.rotation.z=ph;str.position.set(WX+.014,WY,WZ+.03);fm.add(str);
+ const hang=new T.Group();fm.add(hang);const hr=K.cyl(.002,.002,.05,chrome,{edge:false,seg:8});hr.position.y=-.05;hang.add(hr);for(let i=0;i<3;i++){const d=new T.Mesh(new T.CylinderGeometry(.016,.016,.007,28),brass);d.position.y=-.046+i*.0075;d.castShadow=true;hang.add(d)}
+ const fmP=K.place(root,fm,0,0);
+ /* 4) التروس على لوح أكريليك */
+ const gr=new T.Group();const GX=.2,GY=.17,GZ=.18;const plate=new T.Mesh(new T.BoxGeometry(.3,.24,.008),acryl);plate.position.set(GX,GY,GZ-.02);gr.add(plate);const pf=K.box(.32,.016,.07,iron,{edge:false});pf.position.set(GX,0,GZ-.02);gr.add(pf);
+ const gear=(R,n)=>{const s=new T.Shape();const ro=R,ri=R*.86;for(let i=0;i<n;i++){const a=i/n*ph*2,d=ph*2/n;const p=[[a,ri],[a+d*.18,ro],[a+d*.48,ro],[a+d*.66,ri]];p.forEach(([aa,r],k)=>{const x=Math.cos(aa)*r,y=Math.sin(aa)*r;(i||k)?s.lineTo(x,y):s.moveTo(x,y)})}const hole=new T.Path();hole.absarc(0,0,R*.18,0,ph*2,true);s.holes.push(hole);const g=new T.ExtrudeGeometry(s,{depth:.012,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:1,curveSegments:6});g.translate(0,0,-.006);const m=new T.Mesh(g,steel);m.castShadow=true;return m};
+ const N1=24,N2=12,R1=.072,R2=.036;const g1=gear(R1,N1),g2=gear(R2,N2);g1.position.set(GX-.05,GY,GZ);g2.position.set(GX-.05+R1*.93+R2*.93,GY,GZ);g2.rotation.z=ph/N2;gr.add(g1,g2);
+ [g1,g2].forEach(g=>{const b=new T.Mesh(new T.CylinderGeometry(.008,.008,.03,16),chrome);b.rotation.x=ph/2;b.position.copy(g.position);gr.add(b)});
+ const crank=new T.Group();crank.position.set(GX-.05,GY,GZ+.012);gr.add(crank);const ca=K.box(.06,.01,.006,iron,{edge:false});ca.position.set(.03,-.005,0);crank.add(ca);const ch=K.cyl(.006,.006,.03,PM(0xd8262c,{r:.3}),{edge:false,seg:14});ch.rotation.x=ph/2;ch.position.set(.058,0,0);crank.add(ch);
+ const grP=K.place(root,gr,0,0);
+ /* 5) عدّاد الدوران الرقمي */
+ const tc=new T.Group();const tb=new T.Mesh(new T.BoxGeometry(.11,.055,.075),PM(0x2a2e38,{r:.35,m:.3,cc:.9}));tb.position.y=.028;tb.castShadow=true;tc.add(tb);const ttx=K.canvasTex(256,128,()=>{});const scr=new T.Mesh(new T.PlaneGeometry(.09,.042),new T.MeshStandardMaterial({map:ttx,emissive:0xffffff,emissiveMap:ttx,emissiveIntensity:.85}));scr.position.set(0,.03,.0385);tc.add(scr);
+ const sens=new T.Group();const so=K.box(.018,.03,.03,dark,{edge:false});sens.add(so);const sl=new T.Mesh(new T.SphereGeometry(.004,10,8),PM(0xff2a2a,{e:0xff2a2a,ei:1}));sl.position.set(0,.01,.016);sens.add(sl);sens.position.set(WX-WX+(-.0),WY+.14-.0,0);
+ const tcP=K.place(root,tc,.04,-.3);const sP=new T.Group();sP.add(sens);root.add(sP);sens.position.set(WX,WY+.135,WZ);
+ /* 6) بطاقة المعادلة */
+ const card=K.card(.3,.1,()=>{});K.place(root,card,-.2,.38);
+ const st={w:2,a:.6,wv:0,drop:0,run:0,wait:0,rpm:0,fc:0};
+ const drawT=()=>{const {x}=ttx.userData;x.fillStyle='#071a10';x.fillRect(0,0,256,128);x.fillStyle='#7dffb2';x.font='700 46px "Courier New",monospace';x.textAlign='center';x.direction='ltr';x.fillText(Math.round(st.rpm)+'',128,62);x.font='600 20px system-ui';x.fillText('RPM',128,100);x.font='700 12px system-ui';x.fillStyle='#0F6B44';x.fillText('EILAN',224,122);ttx.needsUpdate=true};
+ return{root,update(v){const w=pick(v,['w','w0','rpm','rpm1','f','alpha'],2),al=pick(v,['alpha','tau'],1);st.w=K.clamp(1.2+K.lg(Math.abs(w)||1,.5)*5,.8,8);st.a=K.clamp(.4+K.lg(Math.abs(al)||1,.1)*1.2,.3,3);st.wv=0;st.drop=0;st.wait=0;
+   str.scale.y=.06;hang.position.set(WX+.014,WY-.06,WZ+.03);st.rpm=0;drawT();card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H))},
+  tick(t,dt){if(!dt)return;const on=K.on!==false;const fOn=fwP.visible!==false,mOn=fmP.visible!==false;
+   if(on&&fOn){if(st.wait>0){st.wait-=dt;st.wv*=.97;if(st.wait<=0){st.wv=0;st.drop=0}}else{if(mOn){st.wv=Math.min(st.w,st.wv+st.a*dt);st.drop+=st.wv*.014*dt*3;if(st.drop>WY-.12){st.wait=1.2}}else st.wv+=(st.w*.6-st.wv)*dt}
+    wh.rotation.z-=st.wv*dt;}
+   const d=Math.min(st.drop,WY-.12);str.scale.y=.06+d;hang.position.set(WX+.014,WY-.06-d,WZ+.03);hang.visible=mOn;str.visible=mOn;
+   if(grP.visible!==false&&on){const gw=(fOn?Math.max(st.wv,.6):1.2)*.7;g1.rotation.z-=gw*dt;crank.rotation.z=g1.rotation.z;g2.rotation.z+=gw*dt*N1/N2}
+   st.rpm=st.wv*60/(2*ph)*10;sl.material.emissiveIntensity=Math.sin(wh.rotation.z*1)>.95?4:1;if(tcP.visible!==false&&(st.fc++%6===0))drawT()}}},
 
 /* ===== orbit ===== */
 orbit(K,eq){const T=K.THREE,root=new T.Group();const base=K.cyl(.05,.07,.03,K.paper2);K.place(root,base,0,0);

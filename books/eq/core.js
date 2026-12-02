@@ -127,6 +127,7 @@ window.EQ=(function(){
   ['elb','phys','مختبر الكهرباء الساكنة','Electrostatics lab','charges'],
   ['dlb','phys','مختبر الحركة والقوى','Motion & forces lab','motion'],
   ['pjb','phys','مختبر المقذوفات والسقوط','Projectiles & free-fall lab','fall'],
+  ['rlb','phys','مختبر الدوران والتروس','Rotation & gears lab','wheel'],
   ['oil','more','النفط والغاز','Oil & gas','fluid'],
   ['wtr','more','المياه والصرف الصحي','Water supply & wastewater','pump'],
   ['stu','day','الدراسة والدرجات','Studying & grades','desk'],

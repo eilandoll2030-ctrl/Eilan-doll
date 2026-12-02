@@ -13,14 +13,14 @@ const FONT='"Segoe UI",Tahoma,"PingFang SC","Hiragino Sans","Apple SD Gothic Neo
 
 /* flag colours are drawn as horizontal bars in a stripe on the note edge */
 const CURRENCIES={
- SAR:{n:'ريال سعودي',nat:'ريال سعودي',f:'🇸🇦',s:'ر.س',m:'palm',flag:['#0f7a3f','#ffffff','#0f7a3f'],d:[[50,'#2f8f5b'],[100,'#c23b4a'],[500,'#2f6fae']]},
+ SAR:{n:'ريال سعودي',nat:'ريال سعودي',f:'🇸🇦',s:'ر.س',m:'palm',flag:['#0f7a3f','#ffffff','#0f7a3f'],d:[[10,'#9a6a3e'],[50,'#4f9a3a'],[100,'#d23b3b'],[200,'#7a8290'],[500,'#3a7cc4']]},
  EGP:{n:'جنيه مصري',nat:'جنيه مصري',f:'🇪🇬',s:'ج.م',m:'pyramids',flag:['#ce1126','#ffffff','#111111'],d:[[50,'#c0703a'],[100,'#2f8a8a'],[200,'#6b4fa8']]},
  AED:{n:'درهم إماراتي',nat:'درهم إماراتي',f:'🇦🇪',s:'د.إ',m:'falcon',flag:['#00843d','#ffffff','#111111'],d:[[50,'#7a5b9a'],[100,'#c8506a'],[500,'#2f5fa8']]},
  KWD:{n:'دينار كويتي',nat:'دينار كويتي',f:'🇰🇼',s:'د.ك',m:'towers',flag:['#007a3d','#ffffff','#ce1126'],d:[[5,'#c0504a'],[10,'#3f8f5a'],[20,'#b88a2a']]},
  QAR:{n:'ريال قطري',nat:'ريال قطري',f:'🇶🇦',s:'ر.ق',m:'dhow',flag:['#8a1538','#ffffff','#8a1538'],d:[[50,'#3f8f6a'],[100,'#2f8a8a'],[500,'#2f5fa8']]},
- BHD:{n:'دينار بحريني',nat:'دينار بحريني',f:'🇧🇭',s:'د.ب',m:'pearl',flag:['#ce1126','#ffffff','#ce1126'],d:[[5,'#c0883a'],[10,'#3f8f5a'],[20,'#b8506a']]},
- OMR:{n:'ريال عماني',nat:'ريال عماني',f:'🇴🇲',s:'ر.ع',m:'fort',flag:['#ffffff','#db161b','#008000'],d:[[5,'#b8506a'],[10,'#c0883a'],[20,'#3f8f5a']]},
- JOD:{n:'دينار أردني',nat:'دينار أردني',f:'🇯🇴',s:'د.أ',m:'arches',flag:['#111111','#ffffff','#007a3d'],d:[[10,'#6b5aa8'],[20,'#2f8aae'],[50,'#b8703a']]},
+ BHD:{n:'دينار بحريني',nat:'دينار بحريني',f:'🇧🇭',s:'د.ب',m:'pearl',flag:['#ce1126','#ffffff','#ce1126'],d:[[5,'#3f6fb8'],[10,'#3f9a5a'],[20,'#9a7050']]},
+ OMR:{n:'ريال عماني',nat:'ريال عماني',f:'🇴🇲',s:'ر.ع',m:'fort',flag:['#ffffff','#db161b','#008000'],d:[[5,'#7a4fa8'],[10,'#b0703a'],[20,'#6a50b0']]},
+ JOD:{n:'دينار أردني',nat:'دينار أردني',f:'🇯🇴',s:'د.أ',m:'arches',flag:['#111111','#ffffff','#007a3d'],d:[[5,'#d0603a'],[10,'#5a5ab8'],[20,'#2f8a9a'],[50,'#8a5a7a']]},
  USD:{n:'دولار أمريكي',nat:'DOLLARS',f:'🇺🇸',s:'$',m:'laurel',flag:['#b22234','#ffffff','#3c3b6e'],d:[[20,'#5f8a6a'],[50,'#6f8f7a'],[100,'#4f8a80']]},
  EUR:{n:'يورو',nat:'EURO',f:'🇪🇺',s:'€',m:'bridge',flag:['#003399','#ffcc00','#003399'],d:[[50,'#d0803a'],[100,'#3f9a6a'],[200,'#c8a03a']]},
  TRY:{n:'ليرة تركية',nat:'TÜRK LİRASI',f:'🇹🇷',s:'₺',m:'tulip',flag:['#e30a17','#ffffff','#e30a17'],d:[[50,'#d0803a'],[100,'#3f6fae'],[200,'#b8508a']]},
@@ -28,13 +28,20 @@ const CURRENCIES={
  KRW:{n:'وون كوري',nat:'원',f:'🇰🇷',s:'₩',m:'pavilion',flag:['#ffffff','#cd2e3a','#0047a0'],d:[[1000,'#3f8aae'],[10000,'#3f9a6a'],[50000,'#c8903a']]},
  CNY:{n:'يوان صيني',nat:'元',f:'🇨🇳',s:'元',m:'pagoda',flag:['#de2910','#ffde00','#de2910'],d:[[20,'#9a6a4a'],[50,'#3f9a6a'],[100,'#c8404a']]}
 };
+for(const k in CURRENCIES)CURRENCIES[k].code=k;
 const CUR_BY_LANG={ar:'SAR',en:'USD',zh:'CNY',ja:'JPY',ko:'KRW',tr:'TRY',es:'EUR',it:'EUR'};
 
 /* ---------- original motifs (simple vector drawings) ---------- */
 const MOTIF={
- palm(x,c,s){x.lineWidth=s*.07;x.beginPath();x.moveTo(c[0]+s*.05,c[1]+s*.5);x.quadraticCurveTo(c[0]-s*.08,c[1]+s*.1,c[0],c[1]-s*.2);x.stroke();
-   for(let i=0;i<9;i++){const a=-Math.PI+i/8*Math.PI,ex=c[0]+Math.cos(a)*s*.48,ey=c[1]-s*.2+Math.sin(a)*s*.28+s*.12*Math.abs(Math.cos(a));x.lineWidth=s*.05;x.beginPath();x.moveTo(c[0],c[1]-s*.22);x.quadraticCurveTo((c[0]+ex)/2,c[1]-s*.42,ex,ey);x.stroke();}
-   for(let i=-1;i<=1;i+=2){x.beginPath();x.arc(c[0]+i*s*.05,c[1]-s*.14,s*.04,0,TAU);x.fill();}},
+ palm(x,c,s){const top=[c[0]+s*.02,c[1]-s*.18];
+   x.beginPath();x.moveTo(c[0]-s*.06,c[1]+s*.55);x.quadraticCurveTo(c[0]-s*.1,c[1]+s*.15,top[0]-s*.03,top[1]);x.lineTo(top[0]+s*.03,top[1]);x.quadraticCurveTo(c[0]-s*.02,c[1]+s*.15,c[0]+s*.06,c[1]+s*.55);x.closePath();x.fill();
+   x.save();x.globalCompositeOperation='destination-out';x.lineWidth=s*.012;for(let i=0;i<9;i++){const yy=c[1]+s*.5-i*s*.075,xx=c[0]-s*.035*(1-i/9);x.beginPath();x.moveTo(xx-s*.05,yy);x.quadraticCurveTo(xx,yy-s*.025,xx+s*.06,yy);x.stroke();}x.restore();
+   for(let f=0;f<11;f++){const a=-Math.PI*.98+f/10*Math.PI*.96,len=s*(.42+.08*Math.sin(f*1.7)),droop=s*.2*Math.pow(Math.abs(Math.cos(a)),1.2);
+     const ex=top[0]+Math.cos(a)*len,ey=top[1]+Math.sin(a)*len*.75+droop,cx2=top[0]+Math.cos(a)*len*.55,cy2=top[1]+Math.sin(a)*len*.6-s*.06;
+     x.lineWidth=s*.022;x.beginPath();x.moveTo(top[0],top[1]);x.quadraticCurveTo(cx2,cy2,ex,ey);x.stroke();
+     x.lineWidth=s*.012;for(let k=2;k<16;k++){const t=k/16,px=(1-t)*(1-t)*top[0]+2*(1-t)*t*cx2+t*t*ex,py=(1-t)*(1-t)*top[1]+2*(1-t)*t*cy2+t*t*ey,dx=2*(1-t)*(cx2-top[0])+2*t*(ex-cx2),dy=2*(1-t)*(cy2-top[1])+2*t*(ey-cy2),L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,ll=s*.09*(1-t*.6);
+       for(const sg of[-1,1]){x.beginPath();x.moveTo(px,py);x.lineTo(px+nx*ll*sg+dx/L*ll*.6,py+ny*ll*sg+dy/L*ll*.6+ll*.35);x.stroke();}}}
+   for(const sd of[-1,1])for(let i=0;i<7;i++){x.beginPath();x.arc(top[0]+sd*s*(.05+(i%3)*.025),top[1]+s*(.05+Math.floor(i/3)*.035),s*.02,0,TAU);x.fill();}},
  pyramids(x,c,s){x.beginPath();x.arc(c[0]+s*.3,c[1]-s*.32,s*.1,0,TAU);x.fill();[[-.12,.5,.42],[.22,.5,.3],[-.42,.5,.22]].forEach(([dx,by,h])=>{x.beginPath();x.moveTo(c[0]+dx*s-h*s*.9,c[1]+by*s*.6);x.lineTo(c[0]+dx*s,c[1]+by*s*.6-h*s*1.4);x.lineTo(c[0]+dx*s+h*s*.9,c[1]+by*s*.6);x.closePath();x.fill();});
    x.globalAlpha*=.5;x.fillRect(c[0]-s*.6,c[1]+s*.3,s*1.2,s*.04);},
  falcon(x,c,s){x.beginPath();x.moveTo(c[0],c[1]-s*.3);x.quadraticCurveTo(c[0]+s*.1,c[1]-s*.32,c[0]+s*.12,c[1]-s*.22);x.lineTo(c[0]+s*.06,c[1]-s*.2);x.lineTo(c[0]+s*.08,c[1]-s*.05);
@@ -70,6 +77,33 @@ const MOTIF={
    x.lineWidth=s*.03;x.beginPath();x.moveTo(c[0],c[1]-s*.58);x.lineTo(c[0],c[1]-s*.42);x.stroke();}
 };
 
+
+/* guilloche rosette (spirograph rings), the classic banknote ornament */
+function rosette(x,c,R,alpha){x.save();x.lineWidth=.7;
+  [[R,R*.27,R*.62,48],[R*.86,R*.19,R*.5,36],[R*.7,R*.13,R*.38,30]].forEach(([a,b,d,k],i)=>{x.strokeStyle=`rgba(255,255,255,${alpha*(1-i*.15)})`;x.beginPath();
+    x.beginPath();for(let j=0;j<=900;j++){const t=j/900*TAU,r=a-b+b*Math.cos(k*t)*.5,rr=r+d*.08*Math.sin(k*t*2);const px=c[0]+Math.cos(t)*rr,py=c[1]+Math.sin(t)*rr;j?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();
+    x.beginPath();for(let j=0;j<=900;j++){const t=j/900*TAU,r=a-b*.6+b*.6*Math.cos(k*t+Math.PI)*.5;const px=c[0]+Math.cos(t)*r,py=c[1]+Math.sin(t)*r;j?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();});
+  x.restore();}
+const ARAB={SAR:1,EGP:1,AED:1,KWD:1,QAR:1,BHD:1,OMR:1,JOD:1};
+function medallion(x,C,c,R,dark,lite,back){
+  rosette(x,c,R*1.12,back?.22:.32);
+  // eight-point star frame for Arab currencies, a scalloped ring for the rest
+  x.save();x.translate(c[0],c[1]);x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=1.4;
+  if(ARAB[C.cur||'']||ARAB[C.code]){for(const rot of[0,Math.PI/4]){x.save();x.rotate(rot);x.strokeRect(-R*.66,-R*.66,R*1.32,R*1.32);x.restore();}}
+  else{x.beginPath();for(let i=0;i<=240;i++){const a=i/240*TAU,r=R*.82+R*.04*Math.sin(a*16);i?x.lineTo(Math.cos(a)*r,Math.sin(a)*r):x.moveTo(Math.cos(a)*r,Math.sin(a)*r);}x.stroke();}
+  // the disk
+  const g=x.createRadialGradient(-R*.2,-R*.25,R*.05,0,0,R*.62);g.addColorStop(0,'rgba(255,255,255,.97)');g.addColorStop(1,lite);
+  x.fillStyle=g;x.beginPath();x.arc(0,0,R*.62,0,TAU);x.fill();x.strokeStyle='rgba(255,255,255,.95)';x.lineWidth=2;x.stroke();
+  x.strokeStyle=dark;x.globalAlpha=.35;x.lineWidth=.8;x.beginPath();x.arc(0,0,R*.56,0,TAU);x.stroke();x.globalAlpha=1;x.restore();
+  // engraved emblem inside the disk: solid tone + fine hatching
+  const S=Math.ceil(R*1.3),o=document.createElement('canvas');o.width=o.height=S*2;const y=o.getContext('2d');
+  y.fillStyle='#000';y.strokeStyle='#000';y.lineCap='round';y.lineJoin='round';MOTIF[C.m](y,[S,S+R*.02],R*.78);
+  y.globalCompositeOperation='source-in';const lg=y.createLinearGradient(0,0,S*2,S*2);lg.addColorStop(0,dark);lg.addColorStop(1,dark);y.fillStyle=lg;y.fillRect(0,0,S*2,S*2);
+  y.globalCompositeOperation='source-atop';y.strokeStyle='rgba(255,255,255,.28)';y.lineWidth=.8;for(let i=-S*2;i<S*4;i+=3){y.beginPath();y.moveTo(i,0);y.lineTo(i+S*2,S*2);y.stroke();}
+  const hl=y.createLinearGradient(0,0,S*2,S*2);hl.addColorStop(0,'rgba(255,255,255,.25)');hl.addColorStop(.5,'rgba(255,255,255,0)');y.fillStyle=hl;y.fillRect(0,0,S*2,S*2);
+  x.save();x.globalAlpha=back?.55:.92;x.drawImage(o,c[0]-S,c[1]-S);x.restore();
+}
+
 /* ---------- one note (front or back) drawn on a canvas ---------- */
 function drawNote(C,amt,col,W,H,back){
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),base=hex(col),lite=mixc(base,[255,255,255],.45),dark=mixc(base,[0,0,0],.45);
@@ -77,13 +111,12 @@ function drawNote(C,amt,col,W,H,back){
   const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,rgb(lite));g.addColorStop(.5,rgb(base));g.addColorStop(1,rgb(dark));x.fillStyle=g;x.fillRect(0,0,W,H);
   // fine guilloche lines
   x.strokeStyle='rgba(255,255,255,.13)';x.lineWidth=1;for(let k=0;k<16;k++){x.beginPath();for(let i=0;i<=60;i++){const px=i/60*W,py=H*(.12+k*.05)+Math.sin(i*.35+k*.7)*H*.04;i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();}
-  const mc=back?[W*.5,H*.52]:[W*.7,H*.5];
-  for(let k=0;k<9;k++){x.strokeStyle='rgba(255,255,255,.1)';x.beginPath();x.arc(mc[0],mc[1],H*(.12+k*.045),0,TAU);x.stroke();}
+  const mc=back?[W*.5,H*.5]:[W*.69,H*.5];
   // frame + flag stripe
   x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=H*.025;x.strokeRect(H*.05,H*.05,W-H*.1,H-H*.1);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=H*.01;x.strokeRect(H*.09,H*.09,W-H*.18,H-H*.18);
   const fw=W*.055,fx=back?W-H*.09-fw:H*.09;C.flag.forEach((fc,i)=>{x.fillStyle=fc;x.fillRect(fx,H*.09+i*(H-H*.18)/3,fw,(H-H*.18)/3+1);});
-  // motif
-  x.save();x.fillStyle='rgba(255,255,255,.88)';x.strokeStyle='rgba(255,255,255,.88)';x.globalAlpha=back?.35:1;x.lineCap='round';MOTIF[C.m](x,mc,H*(back?.78:.62));x.restore();
+  // medallion: guilloche rosette + engraved emblem
+  medallion(x,C,mc,H*(back?.46:.4),rgb(dark),rgb(lite),back);
   const F=(w,sz)=>`${w} ${sz}px ${FONT}`,fit=(t,max,sz,w)=>{let s=sz;x.font=F(w,s);while(x.measureText(t).width>max&&s>6){s--;x.font=F(w,s);}};
   x.fillStyle='#ffffff';x.textBaseline='middle';x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=H*.03;
   const big=amt.toLocaleString('en');

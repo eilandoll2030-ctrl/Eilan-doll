@@ -34,6 +34,13 @@ const WORDS={
 
 /* ---- shape names ---- */
 const NAMES={
+ blackhole:row(['الثقب الأسود','Black Hole','黑洞','ブラックホール','블랙홀','Kara Delik','Agujero negro','Buco nero']),
+ money:row(['مطر العيدية','Eid Money Rain','红包雨','お年玉の雨','용돈 비','Bayram Harçlığı Yağmuru','Lluvia de aguinaldo','Pioggia di regali in denaro']),
+ rose3d:row(['وردة تتفتح','Blooming Rose','绽放的玫瑰','咲くバラ','피어나는 장미','Açan Gül','Rosa que florece','Rosa che sboccia']),
+ ring3d:row(['خاتم الألماس','Diamond Ring','钻石戒指','ダイヤモンドの指輪','다이아몬드 반지','Pırlanta Yüzük','Anillo de diamante','Anello di diamanti']),
+ goldfish:row(['أسماك ذهبية','Goldfish','金鱼','金魚','금붕어','Japon Balıkları','Peces dorados','Pesci rossi']),
+ lilies:row(['باقة الزنبق','Lily Bouquet','百合花束','ユリの花束','백합 꽃다발','Zambak Buketi','Ramo de lirios','Mazzo di gigli']),
+ cakeslice:row(['قطعة كيك الميلاد','Birthday Cake Slice','生日蛋糕','バースデーケーキ','생일 케이크 조각','Doğum Günü Pastası Dilimi','Porción de pastel','Fetta di torta di compleanno']),
  heart3d:row(['قلب ثلاثي الأبعاد','3D Spinning Heart','3D 旋转爱心','回転する3Dハート','회전하는 3D 하트','Dönen 3B Kalp','Corazón 3D giratorio','Cuore 3D rotante']),
  stringheart:row(['قلب الخيوط','String-Art Heart','丝线爱心','糸のハート','실로 그린 하트','İp Sanatı Kalp','Corazón de hilos','Cuore di fili']),
  tree3d:row(['شجرة الكريسمس ثلاثية الأبعاد','3D Christmas Tree','3D 圣诞树','3Dクリスマスツリー','3D 크리스마스 트리','3B Noel Ağacı','Árbol de Navidad 3D','Albero di Natale 3D']),

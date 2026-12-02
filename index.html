@@ -12224,15 +12224,188 @@ function submitNewSpotForm(form){
 }
 
 
-/* ===== وجهتي: one section for cities + places ===== */
-P.trip={icon:'🧭',title:()=>'وجهتي — المدن والأماكن والفنادق',
-html:()=>{const L=(u,t,d)=>`<a data-go="${u}" style="display:block;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;margin-top:8px;cursor:pointer"><b style="display:block">${t}</b><span class="mu" style="font-size:12px">${d}</span></a>`;
-return `<div style="max-width:980px;margin:0 auto;padding:8px 4px"><h1 style="font-size:30px;margin:6px 0">وجهتي</h1><p class="mu">كل اللي تحتاجينه لرحلتك في مكان واحد: المدن والمعالم من جهة، والأماكن والفنادق من جهة.</p>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px">
-<section style="border:1px solid var(--bd);border-radius:18px;padding:18px"><h2 style="margin:0 0 4px">🏙️ المدن والمعالم</h2><p class="mu" style="margin:0">السعودية والعالم، جولات وجداول وميزانيات</p>
-${L('eilan://cities','مدن ومعالم','تصفحي المدن وأشهر معالمها')}${L('eilan://cities/tours','جولات 360°','شوفي المعالم كأنك هناك')}${L('eilan://cities/discover','اكتشف السعودية','مناطق وتراث وأماكن مميزة')}${L('eilan://cities/schedule','خطط رحلتك والميزانية','جدول رحلة وتقدير تكلفة')}${L('eilan://cities/passport','جوازي','سجل المدن اللي زرتيها')}</section>
-<section style="border:1px solid var(--bd);border-radius:18px;padding:18px"><h2 style="margin:0 0 4px">📍 الأماكن والفنادق</h2><p class="mu" style="margin:0">مطاعم ومقاهي ومنتجعات وفنادق وغيرها</p>
-${L('eilan://places/all','كل الأماكن','دليل مع روابط Google Maps')}${L('eilan://places/explore','اكتشف أماكن أكثر','آلاف الأماكن حسب مدينتك، داخل إيلان')}${L('eilan://places/add','أضف مشروعك','صاحب كافيه أو مطعم أو فندق؟ سجّل مكانك على خريطة إيلان')}</section></div></div>`}};
+/* ===== وجهتي: one section for cities + places — interactive hub (same feel as the academy & fun zone) ===== */
+const TRIP_CSS=`
+.tr-hero{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-bottom:16px}
+.tr-intro{padding:24px;position:relative;overflow:visible;z-index:5}
+.tr-intro h1{font-size:34px;line-height:1.2;margin:6px 0 8px}
+.tr-intro p{color:var(--mu);max-width:540px;margin:0 0 14px;line-height:1.75}
+.tr-intro .gzc-float{position:absolute;inset-inline-end:20px;top:20px;display:flex;gap:7px}
+.tr-intro .gzc-float i{width:12px;height:12px;border-radius:4px;display:block;animation:gzcBob 3.2s ease-in-out infinite}
+.tr-intro .gzc-float i:nth-child(2){animation-delay:-.6s}.tr-intro .gzc-float i:nth-child(3){animation-delay:-1.2s}.tr-intro .gzc-float i:nth-child(4){animation-delay:-1.8s}.tr-intro .gzc-float i:nth-child(5){animation-delay:-2.4s}
+.tr-search{position:relative;max-width:560px}
+.tr-search input{width:100%;height:50px;border-radius:16px;padding:0 48px 0 16px;font:inherit;font-size:15px;color:var(--w);background:rgba(7,8,12,.6);border:1px solid var(--bd2);outline:none;transition:border-color .2s,box-shadow .2s}
+.tr-search input:focus{border-color:#1E44C8;box-shadow:0 0 0 4px rgba(30,68,200,.18)}
+.tr-search>span{position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);opacity:.7;pointer-events:none}
+.tr-sug{position:absolute;top:56px;inset-inline:0;z-index:30;background:#0b0f1c;border:1px solid var(--bd2);border-radius:16px;padding:6px;box-shadow:0 24px 50px -20px #000;display:none;max-height:330px;overflow:auto}
+.tr-sug.on{display:block}
+.tr-sug button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;background:none;color:var(--w);font:inherit;text-align:start;border-radius:11px;cursor:pointer}
+.tr-sug button:hover,.tr-sug button:focus{background:rgba(30,68,200,.18);outline:none}
+.tr-sug img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#14182a}
+.tr-sug small{display:block;color:var(--mu);font-size:12px}
+.tr-quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.tr-quick button{font:inherit;font-size:12.5px;color:var(--w);background:rgba(216,255,230,.05);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
+.tr-quick button:hover{border-color:#0F6B44;background:rgba(15,107,68,.2)}
+.tr-side{display:flex;flex-direction:column;gap:12px}
+.tr-pass{padding:18px 20px;cursor:pointer;transition:transform .3s,border-color .3s}
+.tr-pass:hover{transform:translateY(-3px);border-color:var(--bd2)}
+.tr-pass .top{display:flex;align-items:center;gap:12px}
+.tr-pass .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(150deg,#0F6B44,#0B1F5E);flex-shrink:0}
+.tr-pass b{font-size:16px;display:block}.tr-pass small{color:var(--mu);font-size:12.5px}
+.tr-bar{height:8px;border-radius:99px;background:rgba(216,255,230,.08);margin-top:12px;overflow:hidden}
+.tr-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0F6B44,#1E44C8,#4A2A8F);transition:width 1s}
+.tr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tr-stat{padding:14px 10px;text-align:center}
+.tr-stat b{display:block;font-size:24px;font-weight:900;background:linear-gradient(90deg,#D8FFE6,#6f8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tr-stat small{color:var(--mu);font-size:12px}
+.tr-spin{padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tr-spin .q{flex:1;min-width:150px}.tr-spin .q b{display:block;font-size:15px}.tr-spin .q small{color:var(--mu);font-size:12.5px}
+.tr-spin-out{flex-basis:100%;display:none}
+.tr-spin-out.on{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(30,68,200,.12);border:1px solid rgba(30,68,200,.35);cursor:pointer;animation:gzwIn .3s ease}
+.tr-spin-out img{width:64px;height:64px;border-radius:12px;object-fit:cover}
+.tr-spin-out b{display:block;font-size:16px}.tr-spin-out small{color:var(--mu);font-size:12.5px}
+.tr-spin-out.rolling{filter:blur(.4px);opacity:.85}
+.tr-bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tr-bar2 .chip{cursor:pointer}
+.tr-bar2 .chip.on{background:var(--grad);color:#07080C;border-color:transparent;font-weight:800}
+.tr-wrap[data-f="cities"] .tr-sec[data-s="places"],.tr-wrap[data-f="places"] .tr-sec[data-s="cities"]{display:none}
+.tr-sec{margin-bottom:26px}
+.tr-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tr-sh h2{font-size:22px;margin:2px 0 0}.tr-sh p{color:var(--mu);font-size:13px;margin:3px 0 0}
+.tr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.tr-tile{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .35s cubic-bezier(.2,1.2,.4,1),box-shadow .35s,border-color .35s}
+.tr-tile:hover{transform:translateY(-5px);border-color:var(--bd2);box-shadow:0 24px 50px -24px rgba(0,0,0,.85),0 0 0 1px rgba(30,68,200,.2)}
+.tr-tile .art{position:relative;aspect-ratio:16/10;display:grid;place-items:center;border-bottom:1px solid var(--bd);overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,rgba(15,107,68,.5),transparent 60%),linear-gradient(160deg,#121a2c,#0a0d16)}
+.tr-tile.bl .art{background:radial-gradient(120% 90% at 50% 110%,rgba(30,68,200,.5),transparent 60%),linear-gradient(160deg,#121a2c,#0a0d16)}
+.tr-tile.pu .art{background:radial-gradient(120% 90% at 50% 110%,rgba(74,42,143,.6),transparent 60%),linear-gradient(160deg,#151229,#0a0d16)}
+.tr-tile .art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(216,255,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(216,255,230,.06) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 55%,#000 30%,transparent 75%);mask-image:radial-gradient(circle at 50% 55%,#000 30%,transparent 75%)}
+.tr-tile .art ei-c.ei{width:84px;height:84px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(30,68,200,.3));transition:transform .35s}
+.tr-tile:hover .art ei-c.ei{transform:translateY(-4px) scale(1.08) rotate(-3deg)}
+.tr-tile .art .bdg{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.7);border:1px solid var(--bd2);color:#D8FFE6;z-index:1}
+.tr-tile .bd{padding:13px 14px 15px}
+.tr-tile h3{font-size:16px;margin:0 0 4px}.tr-tile p{font-size:12.5px;color:var(--mu);margin:0;line-height:1.55}
+.tr-cities{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
+.tr-cities[data-r="sa"] .tr-city[data-r="w"],.tr-cities[data-r="w"] .tr-city[data-r="sa"]{display:none}
+.tr-city{position:relative;flex:0 0 200px;height:250px;border-radius:20px;overflow:hidden;scroll-snap-align:start;cursor:pointer;border:1px solid var(--bd);background:#0d1220;transition:transform .35s cubic-bezier(.2,1.2,.4,1),border-color .3s}
+.tr-city:hover{transform:translateY(-5px);border-color:#1E44C8}
+.tr-city img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.tr-city:hover img{transform:scale(1.08)}
+.tr-city::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(7,8,12,.92))}
+.tr-city .tx{position:absolute;inset-inline:12px;bottom:12px;z-index:1}
+.tr-city .tx b{display:block;font-size:17px;color:#fff}.tr-city .tx small{display:block;font-size:12px;color:#cdd6e8;line-height:1.45;margin-top:2px}
+.tr-city .bs{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.65);border:1px solid rgba(216,255,230,.25);color:#D8FFE6;backdrop-filter:blur(6px)}
+.tr-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:14px}
+.tr-cat{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border-radius:18px;cursor:pointer;text-align:center;transition:transform .3s cubic-bezier(.2,1.2,.4,1),border-color .3s,background .3s}
+.tr-cat:hover{transform:translateY(-4px) scale(1.03);border-color:#0F6B44;background:rgba(15,107,68,.14)}
+.tr-cat ei-c.ei{width:50px;height:50px}
+.tr-cat b{font-size:13.5px}
+.tr-tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.tr-tour{position:relative;height:170px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--bd);background:#0d1220 center/cover;transition:transform .35s,border-color .3s}
+.tr-tour:hover{transform:translateY(-4px);border-color:#4A2A8F}
+.tr-tour::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,12,.1),rgba(7,8,12,.9))}
+.tr-tour .t360{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#4A2A8F,#1E44C8);color:#fff;animation:trPulse 2.4s ease-in-out infinite}
+.tr-tour .pl{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(216,255,230,.92);color:#07080C;font-size:15px;transition:transform .3s}
+.tr-tour:hover .pl{transform:translate(-50%,-60%) scale(1.12)}
+.tr-tour .tx{position:absolute;inset-inline:14px;bottom:12px;z-index:1}.tr-tour .tx b{display:block;color:#fff;font-size:15px}.tr-tour .tx small{color:#cdd6e8;font-size:12px}
+.tr-tour .dn{position:absolute;top:10px;inset-inline-end:10px;z-index:1;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(15,107,68,.85);color:#fff}
+@keyframes trPulse{50%{box-shadow:0 0 0 6px rgba(74,42,143,.25)}}
+.tr-biz{display:flex;align-items:center;gap:16px;padding:20px 22px;margin-top:4px;flex-wrap:wrap}
+.tr-biz .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(150deg,#4A2A8F,#0B1F5E);flex-shrink:0;animation:gzcBob 4s ease-in-out infinite}
+.tr-biz .tx{flex:1;min-width:200px}.tr-biz h3{margin:2px 0 4px;font-size:18px}.tr-biz p{margin:0;color:var(--mu);font-size:13px;line-height:1.6}
+@media(max-width:860px){.tr-hero{grid-template-columns:1fr}}
+@media(max-width:560px){.tr-intro{padding:18px}.tr-intro h1{font-size:26px}.tr-tiles{grid-template-columns:1fr 1fr;gap:10px}.tr-tile p{display:none}.tr-tile .art ei-c.ei{width:60px;height:60px}.tr-city{flex-basis:160px;height:210px}.tr-cats{grid-template-columns:repeat(3,1fr)}}
+`;
+(function(){try{if(!document.getElementById('trip-css')){const s=document.createElement('style');s.id='trip-css';s.textContent=TRIP_CSS;document.head.appendChild(s)}}catch(e){}})();
+/* travel cube icons for «وجهتي» (same sunrise-cube style as the rest of the site) */
+Object.assign(CUBE_PAT,{passport:".#######.|.#.....#.|.#..#..#.|.#.###.#.|.#..#..#.|.#.....#.|.#.###.#.|.#######.",
+ vr:".........|#########|##.###.##|#...#...#|##.###.##|#########|.........",
+ suitcase:"...###...|...#.#...|#########|#.......#|#########|#.......#|#########",
+ coffee:".#.#.#...|#.#.#....|.........|#######..|#######.#|#######.#|#######..|.#####...|#########",
+ food:"....#....|..#####..|.#######.|#########|#########|.........|#########",
+ hotel:"#########|#.#.#.#.#|#########|#.#.#.#.#|#########|#.#.#.#.#|####.####|####.####",
+ tree:"...###...|.#######.|#########|#########|.#######.|....#....|....#....|..#####..",
+ radar:"..#####..|.#.....#.|#..###..#|#.#...#.#|#.#.#.#.#|#.#...#.#|#..###..#|.#.....#.|..#####..",
+ dice:"#########|#.......#|#.#...#.#|#.......#|#...#...#|#.......#|#.#...#.#|#.......#|#########"});
+Object.assign(EMAP,{'🛂':'passport','🥽':'vr','🧳':'suitcase','☕':'coffee','🍽':'food','🏨':'hotel','🌳':'tree','📡':'radar','🎲':'dice','🏪':'store'});
+let tripF='all',tripR='sa';
+const trL=(a,e)=>(typeof isEN==='function'&&isEN())?e:a;
+function tripCities(){try{return CT_DATA}catch(e){return []}}
+function tripCityCard(c){return `<article class="tr-city" data-r="${c.r==='sa'?'sa':'w'}" data-act="ctopen" data-c="${esc(c.id)}" tabindex="0"><img src="${ctI(c.img,640)}" alt="${esc(c.n)}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="bs no-ei">${trL('أفضل وقت','Best time')}: ${esc(c.best||'—')}</span><div class="tx"><b>${esc(trL(c.n,c.en||c.n))}</b><small>${esc(c.tag||'')}</small></div></article>`}
+function tripTile(go,ic,t,d,cls,bdg){return `<div class="tr-tile card ${cls||''}" data-go="${go}" tabindex="0"><div class="art">${bdg?`<span class="bdg no-ei">${bdg}</span>`:''}${ic}</div><div class="bd"><h3>${t}</h3><p>${d}</p></div></div>`}
+P.trip={icon:'🧭',title:()=>trL('وجهتي — المدن والأماكن والفنادق','My Destination — cities, places & hotels'),
+html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
+ const Pp=mpPass(),all=mpAllStamps(),got=Object.keys(Pp.st).length,tt=[...MP_TITLES].reverse().find(t=>got>=t[0])||MP_TITLES[0],nx=MP_TITLES.find(t=>t[0]>got);
+ const pct=Math.min(100,Math.round(got/Math.max(1,all.length)*100));
+ const cats=[['cafes','☕',trL('مقاهي','Cafés')],['restaurants','🍽️',trL('مطاعم','Restaurants')],['hotels','🏨',trL('فنادق','Hotels')],['resorts','🌊',trL('منتجعات','Resorts')],['chalets','🏜️',trL('شاليهات','Chalets')],['parks','🌳',trL('حدائق','Parks')],['malls','🛍️',trL('مولات','Malls')],['near','📡',trL('حولي الحين','Near me')]];
+ return `<div class="tr-wrap" data-f="${tripF}">
+ <div class="tr-hero">
+  <div class="tr-intro card"><div class="gzc-float" aria-hidden="true">${CUBE_RAMP.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
+   <div class="eyebrow">EILAN DESTINATIONS</div>
+   <h1>${trL('وين','Where')} <span class="grad-t">${trL('وجهتك؟','to next?')}</span></h1>
+   <p>${trL('مدن ومعالم السعودية والعالم، جولات 360° كأنك هناك، خطة رحلة بميزانيتها، ومقاهي ومطاعم وفنادق حولك — كله في مكان واحد.','Cities and landmarks in Saudi Arabia and the world, 360° tours, a trip plan with a budget, and cafés, restaurants and hotels near you — all in one place.')}</p>
+   <div class="tr-search"><span>🔎</span><input id="trSearch" type="search" autocomplete="off" placeholder="${trL('اكتب اسم مدينة… الرياض، العلا، باريس','Type a city… Riyadh, AlUla, Paris')}" aria-label="${trL('ابحث عن مدينة','Search for a city')}"><div class="tr-sug" id="trSug"></div></div>
+   <div class="tr-quick no-ei">${['riyadh','jeddah','alula','abha','dubai','istanbul'].map(id=>C.find(c=>c.id===id)).filter(Boolean).map(c=>`<button data-act="ctopen" data-c="${c.id}">${esc(trL(c.n,c.en))}</button>`).join('')}</div>
+  </div>
+  <div class="tr-side">
+   <div class="tr-pass card" data-go="eilan://cities/passport" tabindex="0"><div class="top"><div class="ic">🛂</div><div style="flex:1"><b>${trL('جوازي','My passport')} · ${tt[1]} ${esc(tt[2])}</b><small>${got} / ${all.length} ${trL('ختم','stamps')}${nx?` · ${trL('اللقب الجاي','Next title')}: ${esc(nx[2])}`:''}</small></div></div><div class="tr-bar"><i style="width:${pct}%"></i></div></div>
+   <div class="tr-stats"><div class="tr-stat card"><b>${sa}</b><small>${trL('مدينة سعودية','Saudi cities')}</small></div><div class="tr-stat card"><b>${w}</b><small>${trL('مدينة حول العالم','world cities')}</small></div><div class="tr-stat card"><b>${MP_TOURS.length}</b><small>${trL('جولات 360°','360° tours')}</small></div></div>
+   <div class="tr-spin card"><div class="q"><b>🎲 ${trL('محتار وين تروح؟','Not sure where to go?')}</b><small>${trL('خلّ إيلان تختار لك وجهة','Let Eilan pick a destination')}</small></div><button class="btn g" data-act="tripspin">${trL('اختر لي','Pick for me')}</button><div class="tr-spin-out" id="trSpinOut"></div></div>
+  </div>
+ </div>
+ <div class="tr-bar2 no-ei">
+  <span class="chip ${tripF==='all'?'on':''}" data-act="tripf" data-f="all">${trL('الكل','All')}</span>
+  <span class="chip ${tripF==='cities'?'on':''}" data-act="tripf" data-f="cities">${trL('المدن والمعالم','Cities & landmarks')}</span>
+  <span class="chip ${tripF==='places'?'on':''}" data-act="tripf" data-f="places">${trL('الأماكن والفنادق','Places & hotels')}</span>
+ </div>
+
+ <section class="tr-sec" data-s="cities">
+  <div class="tr-sh"><div><div class="eyebrow">CITIES · LANDMARKS</div><h2>🏙️ ${trL('المدن والمعالم','Cities & landmarks')}</h2><p>${trL('اختر وش تبي تسوي في رحلتك','Choose what you want to do')}</p></div></div>
+  <div class="tr-tiles">
+   ${tripTile('eilan://cities','🏙️',trL('مدن ومعالم','Cities & landmarks'),trL('تصفّح المدن وأشهر معالمها بالصور','Browse cities and their famous landmarks'),'',C.length+' '+trL('مدينة','cities'))}
+   ${tripTile('eilan://cities/tours','🥽',trL('جولات 360°','360° tours'),trL('امشِ في الشوارع كأنك هناك','Walk the streets as if you were there'),'pu','360°')}
+   ${tripTile('eilan://cities/discover','🌴',trL('اكتشف السعودية','Discover Saudi'),trL('مناطق وتراث ومواقع يونسكو','Regions, heritage and UNESCO sites'),'')}
+   ${tripTile('eilan://cities/schedule','🧳',trL('خطط رحلتك والميزانية','Plan your trip & budget'),trL('جدول يوم بيوم وتقدير التكلفة','Day-by-day plan and cost estimate'),'bl')}
+   ${tripTile('eilan://cities/passport','🛂',trL('جوازي','My passport'),trL('اجمع أختام المدن واللي زرتها','Collect stamps for places you visit'),'pu',got+' '+trL('ختم','stamps'))}
+  </div>
+ </section>
+
+ <section class="tr-sec" data-s="cities">
+  <div class="tr-sh"><div><h2>✨ ${trL('مدن تنتظرك','Cities waiting for you')}</h2><p>${trL('اضغط على أي مدينة وشوف معالمها وفيديوهاتها','Tap any city to see its landmarks and videos')}</p></div>
+   <div class="tr-bar2 no-ei" style="margin:0"><span class="chip ${tripR==='sa'?'on':''}" data-act="tripr" data-r="sa">${trL('السعودية','Saudi Arabia')} · ${sa}</span><span class="chip ${tripR==='w'?'on':''}" data-act="tripr" data-r="w">${trL('العالم','World')} · ${w}</span></div></div>
+  <div class="tr-cities" id="trCities" data-r="${tripR}">${C.map(tripCityCard).join('')}</div>
+ </section>
+
+ <section class="tr-sec" data-s="cities">
+  <div class="tr-sh"><div><h2>🥽 ${trL('جولات 360°','360° tours')}</h2><p>${trL('صور شارع حقيقية — حرّك الصورة وتمشّى','Real street imagery — drag and walk around')}</p></div><button class="btn sm" data-go="eilan://cities/tours">${trL('كل الجولات','All tours')}</button></div>
+  <div class="tr-tours">${MP_TOURS.map(t=>`<div class="tr-tour" style="background-image:url('${mpThumb(t.id)}')" data-act="pvopen" data-t="${t.id}" tabindex="0"><span class="t360 no-ei">360°</span>${Pp.st['t_'+t.id]?`<span class="dn no-ei">${trL('مختوم','Stamped')}</span>`:''}<span class="pl no-ei">▶</span><div class="tx"><b>${esc(trL(t.n,t.en))}</b><small>${esc(t.city)}</small></div></div>`).join('')}</div>
+ </section>
+
+ <section class="tr-sec" data-s="places">
+  <div class="tr-sh"><div><div class="eyebrow">PLACES · HOTELS</div><h2>📍 ${trL('الأماكن والفنادق','Places & hotels')}</h2><p>${trL('وش تدوّر عليه اليوم؟','What are you looking for today?')}</p></div></div>
+  <div class="tr-cats">${cats.map(([k,ic,n])=>`<div class="tr-cat card" data-go="eilan://places/${k}" tabindex="0">${ic}<b>${n}</b></div>`).join('')}</div>
+  <div class="tr-tiles">
+   ${tripTile('eilan://places/all','🗺️',trL('كل الأماكن','All places'),trL('دليل مع روابط Google Maps والملاحة','A guide with Google Maps links'),'')}
+   ${tripTile('eilan://places/explore','🔭',trL('اكتشف أماكن أكثر','Explore more places'),trL('أماكن حسب مدينتك من OpenStreetMap، داخل إيلان','Places by city from OpenStreetMap, inside Eilan'),'bl')}
+   ${tripTile('eilan://places/near','📡',trL('حولي الحين','Near me now'),trL('أقرب الأماكن لموقعك','The closest places to you'),'pu')}
+  </div>
+  <div class="tr-biz card"><div class="ic">🏪</div><div class="tx"><div class="eyebrow">FOR BUSINESSES</div><h3>${trL('أضف مشروعك على خريطة إيلان','Add your business to the Eilan map')}</h3><p>${trL('عندك كافيه أو مطعم أو فندق؟ سجّل مكانك — الإدراج الأساسي مجاني.','Own a café, restaurant or hotel? List your place — the basic listing is free.')}</p></div><button class="btn g" data-go="eilan://places/add">${trL('سجّل مكانك','List your place')}</button></div>
+ </section>
+ </div>`},
+mount(){const inp=$('#trSearch'),sug=$('#trSug');if(!inp||!sug)return;const C=tripCities();
+ const norm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
+ const draw=()=>{const q=norm(inp.value);if(!q){sug.classList.remove('on');sug.innerHTML='';return}
+  const hits=C.filter(c=>[c.n,c.en,c.ct,c.tag].some(v=>norm(v).includes(q))||(c.lm||[]).some(l=>norm(l.n).includes(q)||norm(l.en).includes(q))).slice(0,7);
+  sug.innerHTML=hits.length?hits.map(c=>`<button data-act="ctopen" data-c="${esc(c.id)}"><img src="${ctI(c.img,200)}" alt=""><span><b>${esc(trL(c.n,c.en))}</b><small>${esc(c.ct||'')} · ${esc(c.tag||'')}</small></span></button>`).join('')
+   :`<div class="mu" style="padding:10px;font-size:13px">${trL('ما لقينا مدينة بهالاسم — جرّب اسم ثاني','No city found — try another name')}</div>`;sug.classList.add('on')};
+ inp.addEventListener('input',draw);inp.addEventListener('focus',draw);
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=sug.querySelector('button');if(b)b.click()}else if(e.key==='Escape'){sug.classList.remove('on')}});
+ const off=e=>{if(!e.target.closest||!e.target.closest('.tr-search'))sug.classList.remove('on')};document.addEventListener('click',off);CLEAN.push(()=>document.removeEventListener('click',off))}};
+ACT.tripf=d=>{tripF=d.f;const w=$('.tr-wrap');if(w)w.dataset.f=d.f;$$('.tr-bar2 [data-act="tripf"]').forEach(b=>b.classList.toggle('on',b.dataset.f===d.f))};
+ACT.tripr=d=>{tripR=d.r;const g=$('#trCities');if(g){g.dataset.r=d.r;g.scrollLeft=0}$$('[data-act="tripr"]').forEach(b=>b.classList.toggle('on',b.dataset.r===d.r))};
+ACT.tripspin=()=>{const o=$('#trSpinOut'),C=tripCities();if(!o||!C.length)return;let n=0;const pick=()=>C[Math.floor(Math.random()*C.length)];
+ const show=(c,fin)=>{o.className='tr-spin-out on'+(fin?'':' rolling');if(fin)o.dataset.act='ctopen';else delete o.dataset.act;o.dataset.c=c.id;
+  o.innerHTML=`<img src="${ctI(c.img,200)}" alt=""><div style="flex:1"><b>${esc(trL(c.n,c.en))}</b><small>${esc(c.tag||'')}${fin?' · '+trL('اضغط وشوفها','Tap to open'):''}</small></div>`};
+ const tick=()=>{n++;const c=pick();if(n<12){show(c,false);setTimeout(tick,60+n*14)}else show(c,true)};tick()};
 
 /* ================= PAGE REGISTRATION FOR P.places ================= */
 P.places = {

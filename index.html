@@ -12311,6 +12311,36 @@ const TRIP_CSS=`
 .tr-tour:hover .pl{transform:translate(-50%,-60%) scale(1.12)}
 .tr-tour .tx{position:absolute;inset-inline:14px;bottom:12px;z-index:1}.tr-tour .tx b{display:block;color:#fff;font-size:15px}.tr-tour .tx small{color:#cdd6e8;font-size:12px}
 .tr-tour .dn{position:absolute;top:10px;inset-inline-end:10px;z-index:1;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(15,107,68,.85);color:#fff}
+.tr-mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:170px;gap:12px}
+.tr-lm{position:relative;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--bd);background:#0d1220}
+.tr-lm:nth-child(1){grid-column:span 2;grid-row:span 2}.tr-lm:nth-child(6){grid-column:span 2}
+.tr-lm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.tr-lm:hover img{transform:scale(1.08)}
+.tr-lm::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(7,8,12,.9))}
+.tr-lm .tx{position:absolute;inset-inline:14px;bottom:12px;z-index:1}.tr-lm .tx b{display:block;color:#fff;font-size:16px}.tr-lm:nth-child(1) .tx b{font-size:24px}.tr-lm .tx small{color:#cdd6e8;font-size:12px}
+.tr-lm .ct{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.65);border:1px solid rgba(216,255,230,.25);color:#D8FFE6;backdrop-filter:blur(6px)}
+.tr-vids{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
+.tr-vid{flex:0 0 280px;scroll-snap-align:start;cursor:pointer}
+.tr-vid .th{position:relative;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:1px solid var(--bd);background:#0d1220 center/cover}
+.tr-vid .th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(7,8,12,.75))}
+.tr-vid .pl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:1;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(216,255,230,.92);color:#07080C;font-size:16px;transition:transform .3s;box-shadow:0 0 0 8px rgba(216,255,230,.15)}
+.tr-vid:hover .pl{transform:translate(-50%,-50%) scale(1.12)}
+.tr-vid .cy{position:absolute;bottom:10px;inset-inline-start:10px;z-index:1;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:linear-gradient(90deg,#0F6B44,#1E44C8);color:#fff}
+.tr-vid b{display:block;font-size:14px;margin:8px 4px 0}
+.tr-spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-bottom:18px}
+.tr-spot{border-radius:20px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,1.2,.4,1),border-color .3s}
+.tr-spot:hover{transform:translateY(-5px);border-color:#0F6B44}
+.tr-spot .im{position:relative;aspect-ratio:4/3;overflow:hidden;background:#0d1220}
+.tr-spot .im img{width:100%;height:100%;object-fit:cover;transition:transform .7s}
+.tr-spot:hover .im img{transform:scale(1.07)}
+.tr-spot .im .ct{position:absolute;top:10px;inset-inline-start:10px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.7);border:1px solid rgba(216,255,230,.25);color:#D8FFE6;backdrop-filter:blur(6px)}
+.tr-spot .bd{padding:12px 14px 14px}
+.tr-spot h3{font-size:15.5px;margin:0 0 3px;line-height:1.35}
+.tr-spot .mt{font-size:12px;color:var(--mu)}
+.tr-spot .tg{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.tr-spot .tg span{font-size:11px;padding:2px 8px;border-radius:7px;background:rgba(216,255,230,.05);border:1px solid var(--bd);color:#cdd6e8}
+.tr-cat.on{border-color:#0F6B44;background:rgba(15,107,68,.25)}
+@media(max-width:860px){.tr-mosaic{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}.tr-lm:nth-child(6){grid-column:span 1}}
+@media(max-width:560px){.tr-vid{flex-basis:230px}.tr-spots{grid-template-columns:1fr 1fr;gap:10px}.tr-spot .tg{display:none}.tr-spot h3{font-size:13.5px}}
 @media(max-width:900px){.tr-board{grid-template-columns:1fr}}
 @media(max-width:560px){.tr-dep .hd>span{display:none}.tr-board{padding:16px}.tr-board h1{font-size:25px}.tr-flap span{width:34px;height:46px;font-size:21px}.tr-row{grid-template-columns:62px 1fr 78px;font-size:13px}.tr-row .bt{display:none}.tr-passes{grid-template-columns:1fr}.tr-pass .r{width:96px}.tr-pass .r .cd{font-size:21px}.tr-city{flex-basis:160px;height:210px}}
 `;
@@ -12345,6 +12375,10 @@ function tripFlip(c){const box=$('#trFlap');if(!box||!c)return;tripCur=c;clearTi
  const run=()=>{step++;let done=true;cells.forEach((el,i)=>{if(target[i]===' ')return;if(step<4+i*2){done=false;el.textContent=pool[Math.floor(Math.random()*pool.length)];el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}else el.textContent=target[i]});
   if(!done)tripFlapT=setTimeout(run,70)};run()}
 function tripPick(){const C=tripCities();if(!C.length)return null;let c;do{c=C[Math.floor(Math.random()*C.length)]}while(C.length>1&&tripCur&&c.id===tripCur.id);return c}
+function tripSpots(){try{return EILAN_SPOTS_DATA.filter(x=>x.cover&&/^https?:/.test(x.cover))}catch(e){return []}}
+const TRIP_SPOT_CAT={cafes:'cafe',restaurants:'restaurant',hotels:'hotel',resorts:'resort',chalets:'chalet',parks:'park',malls:'mall'};
+function tripLandmarks(){const C=tripCities(),pick=['riyadh','alula','jeddah','abha','madinah','makkah','taif','dubai','istanbul','paris'],out=[];
+ pick.forEach(id=>{const c=C.find(x=>x.id===id);if(c&&c.lm&&c.lm[0])out.push([c,c.lm[0]])});return out.slice(0,8)}
 P.trip={icon:'🧭',title:()=>trL('وجهتي — المدن والأماكن والفنادق','My Destination — cities, places & hotels'),
 html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
  const Pp=mpPass(),all=mpAllStamps(),got=Object.keys(Pp.st).length;
@@ -12374,6 +12408,16 @@ html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
  </div>
 
  <section class="tr-sec" data-s="cities">
+  <div class="tr-sh"><div><div class="eyebrow">LANDMARKS · معالم</div><h2>📸 ${trL('معالم تستاهل الزيارة','Landmarks worth the trip')}</h2><p>${trL('اضغط على الصورة وشوف المدينة كاملة','Tap a photo to open the whole city')}</p></div><button class="btn sm" data-go="eilan://cities">${trL('كل المعالم','All landmarks')}</button></div>
+  <div class="tr-mosaic">${tripLandmarks().map(([c,l])=>`<div class="tr-lm" data-act="ctopen" data-c="${esc(c.id)}" tabindex="0"><img src="${ctI(l.img,900)}" alt="${esc(l.n)}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="ct no-ei">${esc(trL(c.n,c.en))}</span><div class="tx"><b>${esc(trL(l.n,l.en||l.n))}</b><small>${esc(l.tg||'')}</small></div></div>`).join('')}</div>
+ </section>
+
+ <section class="tr-sec" data-s="cities">
+  <div class="tr-sh"><div><div class="eyebrow">WATCH · شوف قبل ما تروح</div><h2>🎬 ${trL('شوف قبل ما تروح','Watch before you go')}</h2><p>${trL('فيديوهات المدن تشتغل هنا داخل إيلان','City videos play right here inside Eilan')}</p></div></div>
+  <div class="tr-vids">${C.filter(c=>c.v&&c.v.length).slice(0,14).map(c=>{const [id,n]=c.v[0];return `<div class="tr-vid" data-act="ctvid" data-v="${esc(id)}" data-n="${esc(c.n+' — '+n)}" tabindex="0"><div class="th" style="background-image:url('https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg')"><span class="pl no-ei">▶</span><span class="cy no-ei">${esc(trL(c.n,c.en))}</span></div><b>${esc(n)}</b></div>`}).join('')}</div>
+ </section>
+
+ <section class="tr-sec" data-s="cities">
   <div class="tr-sh"><div><div class="eyebrow">CITIES · LANDMARKS</div><h2>🏙️ ${trL('المدن والمعالم','Cities & landmarks')}</h2><p>${trL('اختر بطاقة صعودك','Pick your boarding pass')}</p></div></div>
   <div class="tr-passes">
    ${tripPass('eilan://cities','🏙️','CTY',trL('مدن ومعالم','Cities & landmarks'),trL('المدن بصورها وأشهر معالمها','Cities with photos and famous landmarks'),'',C.length+' '+trL('مدينة','cities'),'',trL('كل المدن','ALL'))}
@@ -12397,7 +12441,9 @@ html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
 
  <section class="tr-sec" data-s="places">
   <div class="tr-sh"><div><div class="eyebrow">PLACES · HOTELS</div><h2>📍 ${trL('الأماكن والفنادق','Places & hotels')}</h2><p>${trL('وش تدوّر عليه اليوم؟','What are you looking for today?')}</p></div></div>
-  <div class="tr-cats">${cats.map(([k,ic,n])=>`<div class="tr-cat card" data-go="eilan://places/${k}" tabindex="0">${ic}<b>${n}</b></div>`).join('')}</div>
+  <div class="tr-cats"><div class="tr-cat card on" data-act="tripcat" data-k="all" tabindex="0">📍<b>${trL('الكل','All')}</b></div>${cats.filter(([k])=>k!=='near').map(([k,ic,n])=>`<div class="tr-cat card" data-act="tripcat" data-k="${k}" tabindex="0">${ic}<b>${n}</b></div>`).join('')}</div>
+  <div class="tr-spots" id="trSpots" data-empty="${trL('ما عندنا صور لهالنوع بعد — افتح القسم وشوف كل الأماكن','No photos for this type yet — open the section to see all places')}">${tripSpots().map(x=>`<article class="tr-spot card" data-k="${esc(x.cat)}" data-go="eilan://places/${esc(x.id)}" tabindex="0"><div class="im"><img src="${esc(x.cover)}" alt="${esc(x.name)}" loading="lazy" decoding="async" data-cat="${esc(x.catName||'')}" onerror="this.onerror=null;this.src=spotCover({catName:this.dataset.cat})"><span class="ct no-ei">${esc(x.catName||'')}</span></div><div class="bd"><h3>${esc(x.name)}</h3><div class="mt">📍 ${esc(x.city||'')}</div><div class="tg no-ei">${(x.tags||[]).slice(0,2).map(t=>`<span>${esc(t)}</span>`).join('')}</div></div></article>`).join('')}</div>
+  <div class="tr-sh" style="margin-top:6px"><div><h2>🎫 ${trL('بطاقات الأماكن','Place passes')}</h2></div></div>
   <div class="tr-passes">
    ${tripPass('eilan://places/all','🗺️','PLC',trL('كل الأماكن','All places'),trL('دليل مع روابط Google Maps والملاحة','A guide with Google Maps links'),'gr','','',trL('الدليل','GUIDE'))}
    ${tripPass('eilan://places/explore','🧭','EXP',trL('اكتشف أماكن أكثر','Explore more places'),trL('أماكن حسب مدينتك من OpenStreetMap، داخل إيلان','Places by city from OpenStreetMap, inside Eilan'),'','','',trL('مدينتك','YOUR CITY'))}
@@ -12425,6 +12471,11 @@ mount(){const C=tripCities();tripCur=C.find(c=>c.id==='alula')||C[0]||null;
 ACT.tripf=d=>{tripF=d.f;const w=$('.tr-wrap');if(w)w.dataset.f=d.f;$$('.tr-bar2 [data-act="tripf"]').forEach(b=>b.classList.toggle('on',b.dataset.f===d.f))};
 ACT.tripr=d=>{tripR=d.r;const g=$('#trCities');if(g){g.dataset.r=d.r;g.scrollLeft=0}$$('[data-act="tripr"]').forEach(b=>b.classList.toggle('on',b.dataset.r===d.r))};
 ACT.tripspin=()=>tripFlip(tripPick());
+ACT.tripcat=d=>{const g=$('#trSpots');if(!g)return;const want=d.k==='all'?null:TRIP_SPOT_CAT[d.k];let n=0;
+ g.querySelectorAll('.tr-spot').forEach(el=>{const on=!want||el.dataset.k===want;el.style.display=on?'':'none';if(on)n++});
+ $$('[data-act="tripcat"]').forEach(b=>b.classList.toggle('on',b.dataset.k===d.k));
+ let m=g.querySelector('.tr-empty');if(m)m.remove();
+ if(!n){g.insertAdjacentHTML('beforeend',`<div class="tr-empty card" style="grid-column:1/-1;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="mu">${esc(g.dataset.empty)}</span><button class="btn g sm" data-go="eilan://places/${esc(d.k)}">${trL('افتح القسم','Open section')}</button></div>`)}};
 ACT.tripboard=()=>{if(tripCur&&ACT.ctopen)ACT.ctopen({c:tripCur.id})};
 
 /* ================= PAGE REGISTRATION FOR P.places ================= */

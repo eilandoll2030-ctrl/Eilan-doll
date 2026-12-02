@@ -80,20 +80,52 @@ energy(K,eq){const T=K.THREE,root=new T.Group();
   tick(t,dt){jars.forEach(j=>{j.liq.scale.y+=((j.target||.02)-j.liq.scale.y)*Math.min(1,dt*4);j.glow=Math.max(0,j.glow-dt*.8);j.liq.children[0].material.emissive?.setScalar?.(0)});ball.rotation.y=t*.4},
   tap(o){const key=o.userData.store;if(!key)return false;const j=jars.find(j=>j.key===key);if(j){j.target=.9;setJar(j,j.v||+(Math.random()*100).toFixed(1))}return true}}},
 
-/* ===== motion: track + cart(s) + force arrow ===== */
-motion(K,eq){const T=K.THREE,root=new T.Group();const two=eq.cat==='mom';
- const track=new T.Group();track.add(K.box(.84,.02,.12,K.paper2));for(let i=0;i<=10;i++){track.add(K.line([[-.4+i*.08,.021,.06],[-.4+i*.08,.021,.06-(i%5?.015:.03)]]))}
- [-.42,.42].forEach(x=>{const st=K.box(.02,.05,.12);st.position.x=x;track.add(st)});K.place(root,track,0,.05);
- const mkCart=(mat)=>{const c=new T.Group();const body=K.box(.12,.05,.08,mat);body.position.y=.02;c.add(body);[[-.04,-.035],[.04,-.035],[-.04,.035],[.04,.035]].forEach(([x,z])=>{const w=K.cyl(.016,.016,.01,K.dark,{edge:false,seg:16});w.rotation.x=Math.PI/2;w.position.set(x,.016,z+(z>0?.006:-.006));c.add(w)});return c};
- const c1=mkCart(two?K.blueL:K.paper),p1=K.place(root,c1,-.2,.05,0,.02);let p2;if(two){p2=K.place(root,mkCart(K.greenL),.2,.05,0,.02)}
- const arr=K.arrow(.2);arr.rotation.z=-Math.PI/2;arr.position.set(-.08,.06,0);c1.add(arr);
- const cardF=K.card(.36,.13,()=>{});K.place(root,cardF,0,-.36);
- const st={v:.15,a:0,x:-.2,x2:.2,v2:-.12,mode:0};
- return{root,
-  update(v){const F=pick(v,['F','Fn','Ff','Fc','Fg','J','p'],10),vv=pick(v,['v','vf','v1','u','v0'],5),a=pick(v,['a','ac'],2);arr.userData.set(K.clamp(.05+K.lg(F,1)*.5,.06,.32));st.v=K.clamp(K.lg(vv,1)*.6+.05,.05,.5);st.a=a;
-   cardF.userData.redraw((c,W,H)=>{K.fit(c,eq.f,W,H)})},
-  tick(t,dt){if(two){st.x+=st.v*dt;st.x2+=(-st.v*.8)*dt;if(st.x2-st.x<.13){const tmp=st.v;st.v=-st.v*.8;}if(st.x<-.32){st.x=-.2;st.x2=.2;st.v=Math.abs(st.v)}p1.position.x=st.x;p2.position.x=st.x2}
-   else{st.x+=st.v*dt;if(st.x>.3)st.x=-.32;p1.position.x=st.x}}}},
+/* ===== motion: مسار الديناميكا الواقعي — مسار ألمنيوم بمصدّات وأرجل، عربات ببكرات حقيقية، بوابتين ضوئيتين ومؤقّت رقمي، بكرة بخيط وأثقال، ويميل لمعادلات المنحدر ===== */
+motion(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.MeshPhysicalMaterial({color:c,roughness:o.r??.3,metalness:o.m??0,clearcoat:o.cc??.6,clearcoatRoughness:o.ccr??.15,transparent:!!o.op,opacity:o.op??1,emissive:o.e??0,emissiveIntensity:o.ei??1});m.userData.env=o.env??1.2;return m};
+ const ph=Math.PI,alu=PM(0xc4c9d1,{r:.3,m:.85,cc:.4,env:1.4}),chrome=PM(0xe8ecf2,{r:.12,m:1,cc:.8,env:1.8}),dark=PM(0x1b1d22,{r:.4,cc:.9}),rub=PM(0x16171b,{r:.75,cc:.1}),brass=PM(0xc9a227,{r:.22,m:.9,env:1.5});
+ const two=eq.cat==='mom',nm=(eq.n[1]||'').toLowerCase(),incl=eq.ins.includes('ang2')||eq.ins.includes('dlth')||/incline|slope|repose|tilted/.test(nm),pulley=!two&&!incl&&(eq.cat==='dyn'||/hanging|pulled|string|atwood/.test(nm)),stick=/inelastic|sticking|together/.test(nm);
+ const X0=-.4,LEN=.8,H0=.07;let ang=0;const at=s=>new T.Vector3(X0+s*Math.cos(ang),H0+s*Math.sin(ang),0);
+ /* 1) مسار الألمنيوم */
+ const trk=new T.Group();const rail=new T.Mesh(new T.BoxGeometry(LEN,.018,.1),alu);rail.position.x=LEN/2;rail.castShadow=true;trk.add(rail);[-.032,.032].forEach(z=>{const g=new T.Mesh(new T.BoxGeometry(LEN,.006,.008),PM(0x8a9099,{r:.4,m:.8}));g.position.set(LEN/2,.012,z);trk.add(g)});
+ const tt=K.canvasTex(1024,48,(x,w,h)=>{x.fillStyle='#f4e7b4';x.fillRect(0,0,w,h);x.fillStyle='#26282f';x.font='bold 18px sans-serif';for(let c=0;c<=120;c++){const X=6+c*8.4;x.fillRect(X,0,c%5?1.2:2.4,c%10?10:20);if(!(c%10))x.fillText(String(c),X+3,42)}});const tape=new T.Mesh(new T.PlaneGeometry(LEN,.016),new T.MeshStandardMaterial({map:tt,roughness:.7}));tape.position.set(LEN/2,.0,.0505);trk.add(tape);
+ [0,LEN].forEach((x,i)=>{const st=new T.Mesh(new T.BoxGeometry(.016,.035,.1),dark);st.position.set(x+(i?.008:-.008),.012,0);trk.add(st);const mg=K.cyl(.006,.006,.004,PM(0x888888,{m:.8}),{edge:false,seg:10});mg.rotation.z=ph/2;mg.position.set(x+(i?-.0005:.0005),.015,0);trk.add(mg)});
+ const legs=[];[.03,LEN-.03].forEach(x=>{const l=new T.Group();const f=K.cyl(.005,.005,1,chrome,{edge:false,seg:10});l.add(f);const ft=K.cyl(.014,.014,.006,rub,{edge:false,seg:16});l.add(ft);[-.04,.04].forEach(z=>{const c=l.clone();c.position.set(x,0,z);trk.add(c);legs.push(c)})});
+ const trkP=K.place(root,trk,0,0);trk.position.set(X0,H0-.009,0);
+ /* 2) العربات */
+ const mkCart=(col)=>{const c=new T.Group();const body=new T.Mesh(new T.BoxGeometry(.11,.028,.075),PM(col,{r:.35,cc:.9}));body.position.y=.03;body.castShadow=true;c.add(body);const top=new T.Mesh(new T.BoxGeometry(.1,.004,.065),PM(0x22252b,{r:.5}));top.position.y=.046;c.add(top);
+  [[-.035,-.042],[.035,-.042],[-.035,.042],[.035,.042]].forEach(([x,z])=>{const w=new T.Mesh(new T.CylinderGeometry(.013,.013,.008,24),rub);w.rotation.x=ph/2;w.position.set(x,.014,z);c.add(w);const hb=new T.Mesh(new T.CylinderGeometry(.005,.005,.009,12),chrome);hb.rotation.x=ph/2;hb.position.set(x,.014,z+(z>0?.001:-.001));c.add(hb);c.userData.w=(c.userData.w||[]).concat(w)});
+  const fl=K.box(.004,.03,.05,PM(0x07080C,{r:.4}),{edge:false});fl.position.set(0,.048,0);c.add(fl);const bump=K.cyl(.009,.009,.006,PM(0x666a70,{m:.7}),{edge:false,seg:14});bump.rotation.z=ph/2;bump.position.set(.058,.03,0);c.add(bump);const hk=new T.Mesh(new T.TorusGeometry(.004,.0012,6,12),chrome);hk.position.set(.062,.03,0);c.add(hk);return c};
+ const c1=mkCart(0xd8262c),c1P=K.place(root,c1,0,0);let c2,c2P;if(two){c2=mkCart(0x1E44C8);c2P=K.place(root,c2,0,0)}
+ /* 3) بوابتان ضوئيتان ومؤقّت رقمي */
+ const gates=new T.Group();const G=[];[.25,.55].forEach(s=>{const g=new T.Group();const rod=K.cyl(.004,.004,.16,chrome,{edge:false,seg:10});rod.position.set(0,-.1,-.07);g.add(rod);const u=new T.Group();g.add(u);
+  const a=new T.Mesh(new T.BoxGeometry(.02,.07,.018),dark);a.position.set(0,.06,-.06);u.add(a);const b=a.clone();b.position.z=.06;u.add(b);const top=new T.Mesh(new T.BoxGeometry(.02,.016,.138),dark);top.position.set(0,.1,0);u.add(top);
+  const led=new T.Mesh(new T.SphereGeometry(.004,10,8),PM(0xff2a2a,{e:0xff2a2a,ei:.4}));led.position.set(0,.105,.07);u.add(led);const beam=new T.Mesh(new T.CylinderGeometry(.0012,.0012,.11,6),new T.MeshBasicMaterial({color:0xff3030,transparent:true,opacity:.35}));beam.rotation.x=ph/2;beam.position.set(0,.06,0);u.add(beam);gates.add(g);G.push({g,s,led,beam,hit:-1})});
+ const tim=new T.Group();const tb=new T.Mesh(new T.BoxGeometry(.12,.06,.08),PM(0x2a2e38,{r:.35,m:.3,cc:.9}));tb.position.y=.03;tb.castShadow=true;tim.add(tb);const ttx=K.canvasTex(256,128,()=>{});const scr=new T.Mesh(new T.PlaneGeometry(.1,.045),new T.MeshStandardMaterial({map:ttx,emissive:0xffffff,emissiveMap:ttx,emissiveIntensity:.85}));scr.position.set(0,.032,.0405);tim.add(scr);gates.add(tim);tim.position.set(.3,0,-.26);
+ const gP=K.place(root,gates,0,0);
+ /* 4) البكرة والأثقال (للقوى) */
+ const pul=new T.Group();if(pulley){const cl=K.box(.03,.03,.05,dark,{edge:false});cl.position.set(.02,-.015,0);pul.add(cl);const wh=new T.Mesh(new T.CylinderGeometry(.02,.02,.008,32),brass);wh.rotation.x=ph/2;wh.position.set(.035,.02,0);pul.add(wh)}
+ const strM=PM(0xf1e7cf,{r:.9,cc:0});const hS=K.cyl(.0011,.0011,1,strM,{edge:false,seg:6});const vS=K.cyl(.0011,.0011,1,strM,{edge:false,seg:6});vS.rotation.z=ph;const hang=new T.Group();if(pulley){hS.rotation.z=-ph/2;root.add(hS);pul.add(vS);pul.add(hang);const hr=K.cyl(.002,.002,.05,chrome,{edge:false,seg:8});hr.position.y=-.05;hang.add(hr);for(let i=0;i<3;i++){const d=new T.Mesh(new T.CylinderGeometry(.016,.016,.007,28),brass);d.position.y=-.046+i*.0075;d.castShadow=true;hang.add(d)}}
+ const pP=K.place(root,pul,X0+LEN,0);pul.position.y=H0+.012;
+ /* 5) بطاقة المعادلة */
+ const card=K.card(.32,.1,()=>{});K.place(root,card,-.18,-.34);
+ const st={s:.05,v:0,v0:.12,a:.1,s2:.6,v2:0,u2:-.1,run:0,wait:0,t:0,disp:'',m1:1,m2:1};const CW=.055,SC=1.2/.8;
+ const drawT=(t1,t2)=>{const {x}=ttx.userData;x.fillStyle='#071a10';x.fillRect(0,0,256,128);x.fillStyle='#7dffb2';x.font='700 30px "Courier New",monospace';x.textAlign='left';x.direction='ltr';x.fillText('t '+(t2>=0&&t1>=0?(t2-t1).toFixed(3):'-.---')+' s',14,46);const v=t2>t1&&t1>=0?(.3*SC/(t2-t1)):0;x.fillText('v '+(v?v.toFixed(2):'-.--')+' m/s',14,92);x.font='700 13px system-ui';x.fillStyle='#0F6B44';x.fillText('EILAN',196,120);ttx.needsUpdate=true};
+ const reset=()=>{st.s=.06;st.v=st.v0;st.t=0;G.forEach(g=>g.hit=-1);if(two){st.s2=.56;st.v2=st.u2;st.v=Math.abs(st.v0)}drawT(-1,-1)};
+ const place=(c,s)=>{const p=at(s);c.position.set(p.x,p.y,0);c.rotation.z=ang};
+ return{root,update(v){const a=pick(v,['a','ac','Fnet','F','dla','dlai'],2),vv=pick(v,['v0','u1','v','vf','u','dlv','dlv1','dlvc'],2),A=pick(v,['ang2','th','dlth'],0);ang=incl?K.clamp(Math.abs(A)||15,4,22)*ph/180:0;
+   st.a=incl?.12+Math.sin(ang)*.5:pulley||eq.cat==='dyn'||eq.cat==='dlb'?K.clamp(.03+K.lg(Math.abs(a)||1,.1)*.12,.03,.35):eq.cat==='kin'?K.clamp((a>=0?1:-1)*K.lg(Math.abs(a)||.01,.05)*.2,-.25,.3):0;st.v0=incl?0:K.clamp(.06+K.lg(Math.abs(vv)||1,.1)*.12,.06,.3);if(st.a<0)st.v0=Math.max(st.v0,.28);
+   st.m1=pick(v,['m1','m'],1);st.m2=pick(v,['m2'],1);st.u2=two?-K.clamp(.04+K.lg(Math.abs(pick(v,['u2','v2'],0))||.01,.05)*.1,0,.2):0;
+   trk.rotation.z=ang;legs.forEach((l,i)=>{const x=i<2?.03:LEN-.03;const hgt=H0-.009+x*Math.sin(ang);l.children[0].scale.y=hgt;l.children[0].position.y=-hgt;l.children[1].position.y=-hgt;l.rotation.z=-ang});
+   G.forEach(g=>{const p=at(g.s);g.g.position.set(p.x,p.y-.01,0);const r=g.g.children[0],hg=p.y-.01;r.position.y=-hg;r.scale.y=(hg+.06)/.16});
+   card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H));reset();place(c1,st.s);if(two)place(c2,st.s2)},
+  tick(t,dt){if(!dt)return;const on=K.on!==false&&c1P.visible!==false;if(!on){return}
+   if(st.wait>0){st.wait-=dt;if(st.wait<=0)reset();return}st.t+=dt;
+   if(two&&c2P.visible!==false){st.s+=st.v*dt;st.s2+=st.v2*dt;if(st.s2-st.s<.11&&st.v>st.v2){const m1=st.m1,m2=st.m2,u1=st.v,u2=st.v2;if(stick){const vf=(m1*u1+m2*u2)/(m1+m2);st.v=st.v2=vf;st.s2=st.s+.11}else{st.v=((m1-m2)*u1+2*m2*u2)/(m1+m2);st.v2=((m2-m1)*u2+2*m1*u1)/(m1+m2)}}
+    if(st.s<.03||st.s2>LEN-.08||st.t>8){st.wait=.8}place(c1,K.clamp(st.s,.03,LEN));place(c2,K.clamp(st.s2,0,LEN-.06))}
+   else{st.v+=st.a*dt;st.s+=st.v*dt;if(st.s>LEN-.065||st.s<.02||st.t>8){st.s=K.clamp(st.s,.02,LEN-.065);st.wait=.9}place(c1,st.s)}
+   (c1.userData.w||[]).forEach(w=>w.rotation.y-=st.v*dt/.013);if(c2)(c2.userData.w||[]).forEach(w=>w.rotation.y-=st.v2*dt/.013);
+   const front=st.s+CW;let t1=G[0].hit,t2=G[1].hit;G.forEach(g=>{if(g.hit<0&&front>=g.s&&gP.visible!==false){g.hit=st.t;drawT(G[0].hit,G[1].hit)}const blk=Math.abs(st.s-g.s)<CW;g.led.material.emissiveIntensity=blk?3:.4;g.beam.material.opacity=blk?.05:.35});
+   if(pulley){const d=LEN-st.s-.05;hS.scale.y=Math.max(.01,d);const p=at(st.s+CW+.005);hS.position.set(p.x,p.y+.03,0);const drop=.04+(st.s-.06)*.9;vS.scale.y=drop;vS.position.set(.055,.02,0);hang.position.set(.055,.02-drop-.002,0)}}}},
 
 /* ===== fall / projectile ===== */
 fall(K,eq){const T=K.THREE,root=new T.Group();const tower=new T.Group();tower.add(K.box(.12,.32,.12,K.paper));const top=K.box(.16,.012,.14,K.paper2);top.position.y=.32;tower.add(top);

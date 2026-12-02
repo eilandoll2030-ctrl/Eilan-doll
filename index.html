@@ -12224,47 +12224,42 @@ function submitNewSpotForm(form){
 }
 
 
-/* ===== وجهتي: one section for cities + places — interactive hub (same feel as the academy & fun zone) ===== */
+/* ===== وجهتي: one section for cities + places — «لوحة المغادرة» (departure board + boarding passes) ===== */
 const TRIP_CSS=`
-.tr-hero{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-bottom:16px}
-.tr-intro{padding:24px;position:relative;overflow:visible;z-index:5}
-.tr-intro h1{font-size:34px;line-height:1.2;margin:6px 0 8px}
-.tr-intro p{color:var(--mu);max-width:540px;margin:0 0 14px;line-height:1.75}
-.tr-intro .gzc-float{position:absolute;inset-inline-end:20px;top:20px;display:flex;gap:7px}
-.tr-intro .gzc-float i{width:12px;height:12px;border-radius:4px;display:block;animation:gzcBob 3.2s ease-in-out infinite}
-.tr-intro .gzc-float i:nth-child(2){animation-delay:-.6s}.tr-intro .gzc-float i:nth-child(3){animation-delay:-1.2s}.tr-intro .gzc-float i:nth-child(4){animation-delay:-1.8s}.tr-intro .gzc-float i:nth-child(5){animation-delay:-2.4s}
-.tr-search{position:relative;max-width:560px}
-.tr-search input{width:100%;height:50px;border-radius:16px;padding:0 48px 0 16px;font:inherit;font-size:15px;color:var(--w);background:rgba(7,8,12,.6);border:1px solid var(--bd2);outline:none;transition:border-color .2s,box-shadow .2s}
+.tr-board{display:grid;grid-template-columns:1.1fr 1fr;gap:22px;align-items:center;padding:24px;position:relative;z-index:5;margin-bottom:16px}
+.tr-board h1{font-size:32px;line-height:1.25;margin:8px 0 4px}
+.tr-board>div>p{color:var(--mu);margin:0 0 14px;line-height:1.75;font-size:14px}
+.tr-flap{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 12px;min-height:60px;cursor:pointer}
+.tr-flap span{width:44px;height:58px;border-radius:8px;background:linear-gradient(180deg,#141a2c 50%,#0e1322 50%);border:1px solid #233056;display:grid;place-items:center;font-size:28px;font-weight:900;color:#EEF3FF;position:relative;box-shadow:inset 0 -2px #000,0 8px 18px -10px #000}
+.tr-flap span::after{content:"";position:absolute;inset-inline:0;top:50%;height:1px;background:rgba(0,0,0,.85)}
+.tr-flap span.fl{animation:trFlip .12s linear}
+.tr-flap span.sp{width:16px;background:none;border:0;box-shadow:none}.tr-flap span.sp::after{display:none}
+@keyframes trFlip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.tr-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tr-meta span{font-size:12px;padding:4px 10px;border-radius:8px;background:rgba(216,255,230,.05);border:1px solid var(--bd);color:#cdd6e8}
+.tr-acts{display:flex;gap:10px;flex-wrap:wrap}
+.tr-dep{background:#090c16;border:1px solid var(--bd);border-radius:18px;padding:4px 0;overflow:hidden}
+.tr-dep .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px;font-size:11px;color:var(--mu);letter-spacing:2px;font-family:monospace}
+.tr-dep .hd b{color:#D8FFE6;letter-spacing:0;font-size:12px}
+.tr-row{display:grid;grid-template-columns:78px 1fr 110px 92px;gap:8px;padding:10px 14px;border-top:1px dashed rgba(216,255,230,.1);font-size:14px;align-items:center;cursor:pointer;transition:background .2s}
+.tr-row:hover{background:rgba(30,68,200,.12)}
+.tr-row.th{cursor:default;font-size:11px;color:var(--mu);border-top:0}.tr-row.th:hover{background:none}
+.tr-dep .hd{flex-wrap:wrap;gap:4px}
+.tr-row b{font-family:monospace;color:#D8FFE6;font-size:13px}
+.tr-row .bt{color:var(--mu);font-size:12px}
+.tr-st{font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px;text-align:center;white-space:nowrap}
+.tr-st.t{background:rgba(15,107,68,.3);color:#7fe0a8}.tr-st.s{background:rgba(30,68,200,.28);color:#9fb6ff}.tr-st.w{background:rgba(74,42,143,.4);color:#c9b5ff}
+.tr-row.new{animation:gzwIn .35s ease}
+.tr-search{position:relative;margin-top:14px}
+.tr-search input{width:100%;height:48px;border-radius:15px;padding:0 46px 0 16px;font:inherit;font-size:14.5px;color:var(--w);background:rgba(7,8,12,.6);border:1px solid var(--bd2);outline:none;transition:border-color .2s,box-shadow .2s}
 .tr-search input:focus{border-color:#1E44C8;box-shadow:0 0 0 4px rgba(30,68,200,.18)}
 .tr-search>span{position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);opacity:.7;pointer-events:none}
-.tr-sug{position:absolute;top:56px;inset-inline:0;z-index:30;background:#0b0f1c;border:1px solid var(--bd2);border-radius:16px;padding:6px;box-shadow:0 24px 50px -20px #000;display:none;max-height:330px;overflow:auto}
+.tr-sug{position:absolute;top:54px;inset-inline:0;z-index:30;background:#0b0f1c;border:1px solid var(--bd2);border-radius:16px;padding:6px;box-shadow:0 24px 50px -20px #000;display:none;max-height:330px;overflow:auto}
 .tr-sug.on{display:block}
 .tr-sug button{display:flex;align-items:center;gap:10px;width:100%;padding:7px;border:0;background:none;color:var(--w);font:inherit;text-align:start;border-radius:11px;cursor:pointer}
 .tr-sug button:hover,.tr-sug button:focus{background:rgba(30,68,200,.18);outline:none}
 .tr-sug img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#14182a}
 .tr-sug small{display:block;color:var(--mu);font-size:12px}
-.tr-quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.tr-quick button{font:inherit;font-size:12.5px;color:var(--w);background:rgba(216,255,230,.05);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;cursor:pointer;transition:.2s}
-.tr-quick button:hover{border-color:#0F6B44;background:rgba(15,107,68,.2)}
-.tr-side{display:flex;flex-direction:column;gap:12px}
-.tr-pass{padding:18px 20px;cursor:pointer;transition:transform .3s,border-color .3s}
-.tr-pass:hover{transform:translateY(-3px);border-color:var(--bd2)}
-.tr-pass .top{display:flex;align-items:center;gap:12px}
-.tr-pass .ic{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;font-size:26px;background:linear-gradient(150deg,#0F6B44,#0B1F5E);flex-shrink:0}
-.tr-pass b{font-size:16px;display:block}.tr-pass small{color:var(--mu);font-size:12.5px}
-.tr-bar{height:8px;border-radius:99px;background:rgba(216,255,230,.08);margin-top:12px;overflow:hidden}
-.tr-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0F6B44,#1E44C8,#4A2A8F);transition:width 1s}
-.tr-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tr-stat{padding:14px 10px;text-align:center}
-.tr-stat b{display:block;font-size:24px;font-weight:900;background:linear-gradient(90deg,#D8FFE6,#6f8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tr-stat small{color:var(--mu);font-size:12px}
-.tr-spin{padding:16px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.tr-spin .q{flex:1;min-width:150px}.tr-spin .q b{display:block;font-size:15px}.tr-spin .q small{color:var(--mu);font-size:12.5px}
-.tr-spin-out{flex-basis:100%;display:none}
-.tr-spin-out.on{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:rgba(30,68,200,.12);border:1px solid rgba(30,68,200,.35);cursor:pointer;animation:gzwIn .3s ease}
-.tr-spin-out img{width:64px;height:64px;border-radius:12px;object-fit:cover}
-.tr-spin-out b{display:block;font-size:16px}.tr-spin-out small{color:var(--mu);font-size:12.5px}
-.tr-spin-out.rolling{filter:blur(.4px);opacity:.85}
 .tr-bar2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
 .tr-bar2 .chip{cursor:pointer}
 .tr-bar2 .chip.on{background:var(--grad);color:#07080C;border-color:transparent;font-weight:800}
@@ -12272,18 +12267,31 @@ const TRIP_CSS=`
 .tr-sec{margin-bottom:26px}
 .tr-sh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .tr-sh h2{font-size:22px;margin:2px 0 0}.tr-sh p{color:var(--mu);font-size:13px;margin:3px 0 0}
-.tr-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.tr-tile{border-radius:20px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;transition:transform .35s cubic-bezier(.2,1.2,.4,1),box-shadow .35s,border-color .35s}
-.tr-tile:hover{transform:translateY(-5px);border-color:var(--bd2);box-shadow:0 24px 50px -24px rgba(0,0,0,.85),0 0 0 1px rgba(30,68,200,.2)}
-.tr-tile .art{position:relative;aspect-ratio:16/10;display:grid;place-items:center;border-bottom:1px solid var(--bd);overflow:hidden;background:radial-gradient(120% 90% at 50% 110%,rgba(15,107,68,.5),transparent 60%),linear-gradient(160deg,#121a2c,#0a0d16)}
-.tr-tile.bl .art{background:radial-gradient(120% 90% at 50% 110%,rgba(30,68,200,.5),transparent 60%),linear-gradient(160deg,#121a2c,#0a0d16)}
-.tr-tile.pu .art{background:radial-gradient(120% 90% at 50% 110%,rgba(74,42,143,.6),transparent 60%),linear-gradient(160deg,#151229,#0a0d16)}
-.tr-tile .art::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(216,255,230,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(216,255,230,.06) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(circle at 50% 55%,#000 30%,transparent 75%);mask-image:radial-gradient(circle at 50% 55%,#000 30%,transparent 75%)}
-.tr-tile .art ei-c.ei{width:84px;height:84px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(30,68,200,.3));transition:transform .35s}
-.tr-tile:hover .art ei-c.ei{transform:translateY(-4px) scale(1.08) rotate(-3deg)}
-.tr-tile .art .bdg{position:absolute;top:10px;inset-inline-end:10px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.7);border:1px solid var(--bd2);color:#D8FFE6;z-index:1}
-.tr-tile .bd{padding:13px 14px 15px}
-.tr-tile h3{font-size:16px;margin:0 0 4px}.tr-tile p{font-size:12.5px;color:var(--mu);margin:0;line-height:1.55}
+.tr-passes{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.tr-pass{display:flex;border-radius:20px;overflow:hidden;min-height:150px;cursor:pointer;border:1px solid var(--bd);transition:transform .35s cubic-bezier(.2,1.2,.4,1),box-shadow .35s;outline:none}
+.tr-pass:hover,.tr-pass:focus-visible{transform:translateY(-5px) rotate(-.4deg);box-shadow:0 26px 50px -24px rgba(0,0,0,.9),0 0 0 1px rgba(30,68,200,.35)}
+.tr-pass .l{flex:1;padding:14px 16px;background:linear-gradient(150deg,#121a33,#0b0f1e);position:relative;display:flex;flex-direction:column;min-width:0}
+.tr-pass .l .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-pass .l .eb2{font:800 9px/1 monospace;letter-spacing:3px;color:#9fb0d0}
+.tr-pass .l ei-c.ei{width:30px;height:30px}
+.tr-pass h3{font-size:18px;margin:8px 0 3px}.tr-pass small{font-size:12.5px;color:var(--mu);line-height:1.5}
+.tr-pass .fr{display:flex;gap:16px;margin-top:auto;padding-top:10px;font-size:11px;color:var(--mu)}
+.tr-pass .fr b{display:block;color:#EEF3FF;font-size:12.5px;font-family:monospace}
+.tr-pass .code-bar{display:flex;gap:2px;margin-top:9px;height:22px;opacity:.75}
+.tr-pass .code-bar i{display:block;width:3px;background:#D8FFE6}.tr-pass .code-bar i:nth-child(3n){width:1px}.tr-pass .code-bar i:nth-child(4n){width:5px}.tr-pass .code-bar i:nth-child(7n){width:2px;opacity:.5}
+.tr-pass .r{width:116px;flex-shrink:0;display:grid;place-items:center;text-align:center;background:linear-gradient(160deg,#1E44C8,#4A2A8F);border-inline-start:2px dashed rgba(7,8,12,.85);position:relative}
+.tr-pass.gr .r{background:linear-gradient(160deg,#0F6B44,#0B1F5E)}.tr-pass.pu .r{background:linear-gradient(160deg,#4A2A8F,#251147)}
+.tr-pass .r::before,.tr-pass .r::after{content:"";position:absolute;inset-inline-start:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg,#07080C)}
+.tr-pass .r::before{top:-10px}.tr-pass .r::after{bottom:-10px}
+.tr-pass .r .cd{font:900 26px monospace;color:#D8FFE6;letter-spacing:2px;display:block}
+.tr-pass .r small{color:#dfe6ff;font-size:11.5px}
+.tr-pass .r .stamp{position:absolute;top:8px;inset-inline-end:8px;font-size:10px;font-weight:900;padding:2px 7px;border-radius:6px;background:rgba(7,8,12,.55);color:#D8FFE6}
+.tr-cats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tr-cat{display:flex;align-items:center;gap:8px;padding:9px 16px 9px 12px;border-radius:12px 12px 12px 12px;cursor:pointer;position:relative;transition:transform .3s cubic-bezier(.2,1.2,.4,1),border-color .3s,background .3s}
+.tr-cat::before{content:"";width:8px;height:8px;border-radius:50%;background:#07080C;border:1px solid var(--bd2);flex-shrink:0}
+.tr-cat:hover{transform:translateY(-3px) rotate(-1.5deg);border-color:#0F6B44;background:rgba(15,107,68,.16)}
+.tr-cat ei-c.ei{width:26px;height:26px}
+.tr-cat b{font-size:13.5px}
 .tr-cities{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
 .tr-cities[data-r="sa"] .tr-city[data-r="w"],.tr-cities[data-r="w"] .tr-city[data-r="sa"]{display:none}
 .tr-city{position:relative;flex:0 0 200px;height:250px;border-radius:20px;overflow:hidden;scroll-snap-align:start;cursor:pointer;border:1px solid var(--bd);background:#0d1220;transition:transform .35s cubic-bezier(.2,1.2,.4,1),border-color .3s}
@@ -12294,26 +12302,17 @@ const TRIP_CSS=`
 .tr-city .tx{position:absolute;inset-inline:12px;bottom:12px;z-index:1}
 .tr-city .tx b{display:block;font-size:17px;color:#fff}.tr-city .tx small{display:block;font-size:12px;color:#cdd6e8;line-height:1.45;margin-top:2px}
 .tr-city .bs{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(7,8,12,.65);border:1px solid rgba(216,255,230,.25);color:#D8FFE6;backdrop-filter:blur(6px)}
-.tr-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:14px}
-.tr-cat{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border-radius:18px;cursor:pointer;text-align:center;transition:transform .3s cubic-bezier(.2,1.2,.4,1),border-color .3s,background .3s}
-.tr-cat:hover{transform:translateY(-4px) scale(1.03);border-color:#0F6B44;background:rgba(15,107,68,.14)}
-.tr-cat ei-c.ei{width:50px;height:50px}
-.tr-cat b{font-size:13.5px}
 .tr-tours{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .tr-tour{position:relative;height:170px;border-radius:20px;overflow:hidden;cursor:pointer;border:1px solid var(--bd);background:#0d1220 center/cover;transition:transform .35s,border-color .3s}
 .tr-tour:hover{transform:translateY(-4px);border-color:#4A2A8F}
 .tr-tour::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,12,.1),rgba(7,8,12,.9))}
-.tr-tour .t360{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#4A2A8F,#1E44C8);color:#fff;animation:trPulse 2.4s ease-in-out infinite}
+.tr-tour .t360{position:absolute;top:10px;inset-inline-start:10px;z-index:1;font-weight:900;font-size:12px;padding:4px 10px;border-radius:999px;background:linear-gradient(90deg,#4A2A8F,#1E44C8);color:#fff}
 .tr-tour .pl{position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(216,255,230,.92);color:#07080C;font-size:15px;transition:transform .3s}
 .tr-tour:hover .pl{transform:translate(-50%,-60%) scale(1.12)}
 .tr-tour .tx{position:absolute;inset-inline:14px;bottom:12px;z-index:1}.tr-tour .tx b{display:block;color:#fff;font-size:15px}.tr-tour .tx small{color:#cdd6e8;font-size:12px}
 .tr-tour .dn{position:absolute;top:10px;inset-inline-end:10px;z-index:1;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(15,107,68,.85);color:#fff}
-@keyframes trPulse{50%{box-shadow:0 0 0 6px rgba(74,42,143,.25)}}
-.tr-biz{display:flex;align-items:center;gap:16px;padding:20px 22px;margin-top:4px;flex-wrap:wrap}
-.tr-biz .ic{width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(150deg,#4A2A8F,#0B1F5E);flex-shrink:0;animation:gzcBob 4s ease-in-out infinite}
-.tr-biz .tx{flex:1;min-width:200px}.tr-biz h3{margin:2px 0 4px;font-size:18px}.tr-biz p{margin:0;color:var(--mu);font-size:13px;line-height:1.6}
-@media(max-width:860px){.tr-hero{grid-template-columns:1fr}}
-@media(max-width:560px){.tr-intro{padding:18px}.tr-intro h1{font-size:26px}.tr-tiles{grid-template-columns:1fr 1fr;gap:10px}.tr-tile p{display:none}.tr-tile .art ei-c.ei{width:60px;height:60px}.tr-city{flex-basis:160px;height:210px}.tr-cats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.tr-board{grid-template-columns:1fr}}
+@media(max-width:560px){.tr-dep .hd>span{display:none}.tr-board{padding:16px}.tr-board h1{font-size:25px}.tr-flap span{width:34px;height:46px;font-size:21px}.tr-row{grid-template-columns:62px 1fr 78px;font-size:13px}.tr-row .bt{display:none}.tr-passes{grid-template-columns:1fr}.tr-pass .r{width:96px}.tr-pass .r .cd{font-size:21px}.tr-city{flex-basis:160px;height:210px}}
 `;
 (function(){try{if(!document.getElementById('trip-css')){const s=document.createElement('style');s.id='trip-css';s.textContent=TRIP_CSS;document.head.appendChild(s)}}catch(e){}})();
 /* travel cube icons for «وجهتي» (same sunrise-cube style as the rest of the site) */
@@ -12325,31 +12324,47 @@ Object.assign(CUBE_PAT,{passport:".#######.|.#.....#.|.#..#..#.|.#.###.#.|.#..#.
  hotel:"#########|#.#.#.#.#|#########|#.#.#.#.#|#########|#.#.#.#.#|####.####|####.####",
  tree:"...###...|.#######.|#########|#########|.#######.|....#....|....#....|..#####..",
  radar:"..#####..|.#.....#.|#..###..#|#.#...#.#|#.#.#.#.#|#.#...#.#|#..###..#|.#.....#.|..#####..",
- dice:"#########|#.......#|#.#...#.#|#.......#|#...#...#|#.......#|#.#...#.#|#.......#|#########"});
-Object.assign(EMAP,{'🛂':'passport','🥽':'vr','🧳':'suitcase','☕':'coffee','🍽':'food','🏨':'hotel','🌳':'tree','📡':'radar','🎲':'dice','🏪':'store'});
-let tripF='all',tripR='sa';
+ dice:"#########|#.......#|#.#...#.#|#.......#|#...#...#|#.......#|#.#...#.#|#.......#|#########",
+ plane:"....#....|...###...|...###...|#########|.#######.|...###...|...###...|..#####.."});
+Object.assign(EMAP,{'🛂':'passport','🥽':'vr','🧳':'suitcase','☕':'coffee','🍽':'food','🏨':'hotel','🌳':'tree','📡':'radar','🎲':'dice','🏪':'store','✈':'plane'});
+let tripF='all',tripR='sa',tripCur=null,tripFlapT=0;
 const trL=(a,e)=>(typeof isEN==='function'&&isEN())?e:a;
 function tripCities(){try{return CT_DATA}catch(e){return []}}
+function tripHasTour(c){try{return MP_TOURS.some(t=>t.city===c.n)}catch(e){return false}}
+function tripStatus(c){return tripHasTour(c)?`<span class="tr-st t">${trL('جولة 360°','360° tour')}</span>`:c.r==='sa'?`<span class="tr-st s">${trL('السعودية','Saudi')}</span>`:`<span class="tr-st w">${trL('العالم','World')}</span>`}
+function tripCode(c){const C=tripCities();return 'ED-'+String(101+C.indexOf(c)*7).padStart(3,'0')}
+function tripRow(c,cls){return `<div class="tr-row ${cls||''}" data-act="ctopen" data-c="${esc(c.id)}" tabindex="0"><b class="no-ei">${tripCode(c)}</b><span>${esc(trL(c.n,c.en||c.n))}</span><span class="bt">${esc(c.best||'—')}</span>${tripStatus(c)}</div>`}
 function tripCityCard(c){return `<article class="tr-city" data-r="${c.r==='sa'?'sa':'w'}" data-act="ctopen" data-c="${esc(c.id)}" tabindex="0"><img src="${ctI(c.img,640)}" alt="${esc(c.n)}" loading="lazy" decoding="async" onerror="this.style.display='none'"><span class="bs no-ei">${trL('أفضل وقت','Best time')}: ${esc(c.best||'—')}</span><div class="tx"><b>${esc(trL(c.n,c.en||c.n))}</b><small>${esc(c.tag||'')}</small></div></article>`}
-function tripTile(go,ic,t,d,cls,bdg){return `<div class="tr-tile card ${cls||''}" data-go="${go}" tabindex="0"><div class="art">${bdg?`<span class="bdg no-ei">${bdg}</span>`:''}${ic}</div><div class="bd"><h3>${t}</h3><p>${d}</p></div></div>`}
+function tripPass(go,ic,code,t,d,cls,stamp,from,to){return `<div class="tr-pass ${cls||''}" data-go="${go}" tabindex="0"><div class="l"><div class="top"><span class="eb2 no-ei">BOARDING PASS</span>${ic}</div><h3>${t}</h3><small>${d}</small><div class="fr no-ei"><span>${trL('من','From')}<b>${from||trL('هنا','HERE')}</b></span><span>${trL('إلى','To')}<b>${to}</b></span></div><div class="code-bar" aria-hidden="true">${'<i></i>'.repeat(30)}</div></div><div class="r">${stamp?`<span class="stamp no-ei">${stamp}</span>`:''}<div><span class="cd no-ei">${code}</span><small>${trL('اضغط للصعود','Tap to board')} ←</small></div></div></div>`}
+function tripFlapHTML(name){return [...name].map(ch=>ch===' '?'<span class="sp"></span>':`<span>${esc(ch)}</span>`).join('')}
+/* flip the board letters until they land on the city name (like an airport split-flap board) */
+function tripFlip(c){const box=$('#trFlap');if(!box||!c)return;tripCur=c;clearTimeout(tripFlapT);
+ const target=[...trL(c.n,(c.en||c.n).toUpperCase())],pool=trL('ابتثجحخدذرزسشصضطظعغفقكلمنهوي','ABCDEFGHIJKLMNOPRSTUVWXYZ');
+ box.innerHTML=tripFlapHTML(target.join(''));const cells=[...box.children];let step=0;
+ const meta=$('#trMeta');if(meta)meta.innerHTML=`<span>${esc(c.ct||'')}</span><span>${trL('أفضل وقت','Best time')}: ${esc(c.best||'—')}</span><span>${esc(c.tag||'')}</span>`;
+ const run=()=>{step++;let done=true;cells.forEach((el,i)=>{if(target[i]===' ')return;if(step<4+i*2){done=false;el.textContent=pool[Math.floor(Math.random()*pool.length)];el.classList.remove('fl');void el.offsetWidth;el.classList.add('fl')}else el.textContent=target[i]});
+  if(!done)tripFlapT=setTimeout(run,70)};run()}
+function tripPick(){const C=tripCities();if(!C.length)return null;let c;do{c=C[Math.floor(Math.random()*C.length)]}while(C.length>1&&tripCur&&c.id===tripCur.id);return c}
 P.trip={icon:'🧭',title:()=>trL('وجهتي — المدن والأماكن والفنادق','My Destination — cities, places & hotels'),
 html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
- const Pp=mpPass(),all=mpAllStamps(),got=Object.keys(Pp.st).length,tt=[...MP_TITLES].reverse().find(t=>got>=t[0])||MP_TITLES[0],nx=MP_TITLES.find(t=>t[0]>got);
- const pct=Math.min(100,Math.round(got/Math.max(1,all.length)*100));
+ const Pp=mpPass(),all=mpAllStamps(),got=Object.keys(Pp.st).length;
+ const first=C.find(c=>c.id==='alula')||C[0];
+ const depIds=['riyadh','jeddah','alula','abha','dubai','istanbul'],dep=depIds.map(id=>C.find(c=>c.id===id)).filter(Boolean);
  const cats=[['cafes','☕',trL('مقاهي','Cafés')],['restaurants','🍽️',trL('مطاعم','Restaurants')],['hotels','🏨',trL('فنادق','Hotels')],['resorts','🌊',trL('منتجعات','Resorts')],['chalets','🏜️',trL('شاليهات','Chalets')],['parks','🌳',trL('حدائق','Parks')],['malls','🛍️',trL('مولات','Malls')],['near','📡',trL('حولي الحين','Near me')]];
  return `<div class="tr-wrap" data-f="${tripF}">
- <div class="tr-hero">
-  <div class="tr-intro card"><div class="gzc-float" aria-hidden="true">${CUBE_RAMP.map(c=>`<i style="background:${c}"></i>`).join('')}</div>
-   <div class="eyebrow">EILAN DESTINATIONS</div>
-   <h1>${trL('وين','Where')} <span class="grad-t">${trL('وجهتك؟','to next?')}</span></h1>
-   <p>${trL('مدن ومعالم السعودية والعالم، جولات 360° كأنك هناك، خطة رحلة بميزانيتها، ومقاهي ومطاعم وفنادق حولك — كله في مكان واحد.','Cities and landmarks in Saudi Arabia and the world, 360° tours, a trip plan with a budget, and cafés, restaurants and hotels near you — all in one place.')}</p>
-   <div class="tr-search"><span>🔎</span><input id="trSearch" type="search" autocomplete="off" placeholder="${trL('اكتب اسم مدينة… الرياض، العلا، باريس','Type a city… Riyadh, AlUla, Paris')}" aria-label="${trL('ابحث عن مدينة','Search for a city')}"><div class="tr-sug" id="trSug"></div></div>
-   <div class="tr-quick no-ei">${['riyadh','jeddah','alula','abha','dubai','istanbul'].map(id=>C.find(c=>c.id===id)).filter(Boolean).map(c=>`<button data-act="ctopen" data-c="${c.id}">${esc(trL(c.n,c.en))}</button>`).join('')}</div>
+ <div class="tr-board card">
+  <div>
+   <div class="eyebrow">EILAN DEPARTURES · ${trL('لوحة المغادرة','departures')}</div>
+   <h1>${trL('رحلتك الجاية','Your next trip')} <span class="grad-t">${trL('إلى','to')}</span></h1>
+   <div class="tr-flap no-ei" id="trFlap" data-act="tripspin" title="${trL('قلّب وجهة ثانية','Flip another destination')}" aria-live="polite">${first?tripFlapHTML(trL(first.n,(first.en||first.n).toUpperCase())):''}</div>
+   <div class="tr-meta no-ei" id="trMeta">${first?`<span>${esc(first.ct||'')}</span><span>${trL('أفضل وقت','Best time')}: ${esc(first.best||'—')}</span><span>${esc(first.tag||'')}</span>`:''}</div>
+   <div class="tr-acts"><button class="btn g" data-act="tripboard">✈️ ${trL('احجز مقعدك','Board now')}</button><button class="btn" data-act="tripspin">🎲 ${trL('قلّب وجهة ثانية','Flip another')}</button></div>
+   <div class="tr-search"><span>🔎</span><input id="trSearch" type="search" autocomplete="off" placeholder="${trL('وين تبي تسافر؟ اكتب اسم مدينة…','Where to? Type a city…')}" aria-label="${trL('ابحث عن مدينة','Search for a city')}"><div class="tr-sug" id="trSug"></div></div>
   </div>
-  <div class="tr-side">
-   <div class="tr-pass card" data-go="eilan://cities/passport" tabindex="0"><div class="top"><div class="ic">🛂</div><div style="flex:1"><b>${trL('جوازي','My passport')} · ${tt[1]} ${esc(tt[2])}</b><small>${got} / ${all.length} ${trL('ختم','stamps')}${nx?` · ${trL('اللقب الجاي','Next title')}: ${esc(nx[2])}`:''}</small></div></div><div class="tr-bar"><i style="width:${pct}%"></i></div></div>
-   <div class="tr-stats"><div class="tr-stat card"><b>${sa}</b><small>${trL('مدينة سعودية','Saudi cities')}</small></div><div class="tr-stat card"><b>${w}</b><small>${trL('مدينة حول العالم','world cities')}</small></div><div class="tr-stat card"><b>${MP_TOURS.length}</b><small>${trL('جولات 360°','360° tours')}</small></div></div>
-   <div class="tr-spin card"><div class="q"><b>🎲 ${trL('محتار وين تروح؟','Not sure where to go?')}</b><small>${trL('خلّ إيلان تختار لك وجهة','Let Eilan pick a destination')}</small></div><button class="btn g" data-act="tripspin">${trL('اختر لي','Pick for me')}</button><div class="tr-spin-out" id="trSpinOut"></div></div>
+  <div class="tr-dep">
+   <div class="hd"><span>DEPARTURES</span><b class="no-ei">${sa} ${trL('مدينة سعودية','Saudi')} · ${w} ${trL('حول العالم','world')}</b></div>
+   <div class="tr-row th"><span>${trL('الرحلة','Flight')}</span><span>${trL('الوجهة','Destination')}</span><span class="bt">${trL('أفضل وقت','Best time')}</span><span>${trL('الحالة','Status')}</span></div>
+   <div id="trDep">${dep.map(c=>tripRow(c)).join('')}</div>
   </div>
  </div>
  <div class="tr-bar2 no-ei">
@@ -12359,13 +12374,13 @@ html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
  </div>
 
  <section class="tr-sec" data-s="cities">
-  <div class="tr-sh"><div><div class="eyebrow">CITIES · LANDMARKS</div><h2>🏙️ ${trL('المدن والمعالم','Cities & landmarks')}</h2><p>${trL('اختر وش تبي تسوي في رحلتك','Choose what you want to do')}</p></div></div>
-  <div class="tr-tiles">
-   ${tripTile('eilan://cities','🏙️',trL('مدن ومعالم','Cities & landmarks'),trL('تصفّح المدن وأشهر معالمها بالصور','Browse cities and their famous landmarks'),'',C.length+' '+trL('مدينة','cities'))}
-   ${tripTile('eilan://cities/tours','🥽',trL('جولات 360°','360° tours'),trL('امشِ في الشوارع كأنك هناك','Walk the streets as if you were there'),'pu','360°')}
-   ${tripTile('eilan://cities/discover','🌴',trL('اكتشف السعودية','Discover Saudi'),trL('مناطق وتراث ومواقع يونسكو','Regions, heritage and UNESCO sites'),'')}
-   ${tripTile('eilan://cities/schedule','🧳',trL('خطط رحلتك والميزانية','Plan your trip & budget'),trL('جدول يوم بيوم وتقدير التكلفة','Day-by-day plan and cost estimate'),'bl')}
-   ${tripTile('eilan://cities/passport','🛂',trL('جوازي','My passport'),trL('اجمع أختام المدن واللي زرتها','Collect stamps for places you visit'),'pu',got+' '+trL('ختم','stamps'))}
+  <div class="tr-sh"><div><div class="eyebrow">CITIES · LANDMARKS</div><h2>🏙️ ${trL('المدن والمعالم','Cities & landmarks')}</h2><p>${trL('اختر بطاقة صعودك','Pick your boarding pass')}</p></div></div>
+  <div class="tr-passes">
+   ${tripPass('eilan://cities','🏙️','CTY',trL('مدن ومعالم','Cities & landmarks'),trL('المدن بصورها وأشهر معالمها','Cities with photos and famous landmarks'),'',C.length+' '+trL('مدينة','cities'),'',trL('كل المدن','ALL'))}
+   ${tripPass('eilan://cities/tours','🥽','360',trL('جولات 360°','360° tours'),trL('امشِ في الشارع كأنك هناك','Walk the street as if you were there'),'pu',MP_TOURS.length+' '+trL('جولات','tours'),'',trL('الشارع','STREET'))}
+   ${tripPass('eilan://cities/discover','🌴','KSA',trL('اكتشف السعودية','Discover Saudi'),trL('مناطق وتراث ومواقع يونسكو','Regions, heritage and UNESCO sites'),'gr','','',trL('السعودية','KSA'))}
+   ${tripPass('eilan://cities/schedule','🧳','PLN',trL('خطط رحلتك والميزانية','Plan your trip & budget'),trL('جدول يوم بيوم وتقدير التكلفة','Day-by-day plan and cost estimate'),'','','',trL('الخطة','PLAN'))}
+   ${tripPass('eilan://cities/passport','🛂','PSP',trL('جوازي','My passport'),trL('اجمع أختام المدن واللي زرتها','Collect stamps for places you visit'),'pu',got+' / '+all.length,'',trL('الأختام','STAMPS'))}
   </div>
  </section>
 
@@ -12383,18 +12398,25 @@ html:()=>{const C=tripCities(),sa=C.filter(c=>c.r==='sa').length,w=C.length-sa;
  <section class="tr-sec" data-s="places">
   <div class="tr-sh"><div><div class="eyebrow">PLACES · HOTELS</div><h2>📍 ${trL('الأماكن والفنادق','Places & hotels')}</h2><p>${trL('وش تدوّر عليه اليوم؟','What are you looking for today?')}</p></div></div>
   <div class="tr-cats">${cats.map(([k,ic,n])=>`<div class="tr-cat card" data-go="eilan://places/${k}" tabindex="0">${ic}<b>${n}</b></div>`).join('')}</div>
-  <div class="tr-tiles">
-   ${tripTile('eilan://places/all','🗺️',trL('كل الأماكن','All places'),trL('دليل مع روابط Google Maps والملاحة','A guide with Google Maps links'),'')}
-   ${tripTile('eilan://places/explore','🔭',trL('اكتشف أماكن أكثر','Explore more places'),trL('أماكن حسب مدينتك من OpenStreetMap، داخل إيلان','Places by city from OpenStreetMap, inside Eilan'),'bl')}
-   ${tripTile('eilan://places/near','📡',trL('حولي الحين','Near me now'),trL('أقرب الأماكن لموقعك','The closest places to you'),'pu')}
+  <div class="tr-passes">
+   ${tripPass('eilan://places/all','🗺️','PLC',trL('كل الأماكن','All places'),trL('دليل مع روابط Google Maps والملاحة','A guide with Google Maps links'),'gr','','',trL('الدليل','GUIDE'))}
+   ${tripPass('eilan://places/explore','🧭','EXP',trL('اكتشف أماكن أكثر','Explore more places'),trL('أماكن حسب مدينتك من OpenStreetMap، داخل إيلان','Places by city from OpenStreetMap, inside Eilan'),'','','',trL('مدينتك','YOUR CITY'))}
+   ${tripPass('eilan://places/near','📡','GPS',trL('حولي الحين','Near me now'),trL('أقرب الأماكن لموقعك','The closest places to you'),'pu','','',trL('حولك','NEAR'))}
+   ${tripPass('eilan://places/add','🏪','BIZ',trL('أضف مشروعك','Add your business'),trL('عندك كافيه أو مطعم أو فندق؟ الإدراج الأساسي مجاني','Own a café, restaurant or hotel? The basic listing is free'),'gr',trL('مجاني','FREE'),trL('مشروعك','YOU'),trL('خريطة إيلان','EILAN MAP'))}
   </div>
-  <div class="tr-biz card"><div class="ic">🏪</div><div class="tx"><div class="eyebrow">FOR BUSINESSES</div><h3>${trL('أضف مشروعك على خريطة إيلان','Add your business to the Eilan map')}</h3><p>${trL('عندك كافيه أو مطعم أو فندق؟ سجّل مكانك — الإدراج الأساسي مجاني.','Own a café, restaurant or hotel? List your place — the basic listing is free.')}</p></div><button class="btn g" data-go="eilan://places/add">${trL('سجّل مكانك','List your place')}</button></div>
  </section>
  </div>`},
-mount(){const inp=$('#trSearch'),sug=$('#trSug');if(!inp||!sug)return;const C=tripCities();
- const norm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/^ال/,'').trim();
- const draw=()=>{const q=norm(inp.value);if(!q){sug.classList.remove('on');sug.innerHTML='';return}
-  const hits=C.filter(c=>[c.n,c.en,c.ct,c.tag].some(v=>norm(v).includes(q))||(c.lm||[]).some(l=>norm(l.n).includes(q)||norm(l.en).includes(q))).slice(0,7);
+mount(){const C=tripCities();tripCur=C.find(c=>c.id==='alula')||C[0]||null;
+ /* first flip once the page opens, then the departures board rotates through real cities */
+ setTimeout(()=>tripFlip(tripCur),350);
+ const rot=setInterval(()=>{const box=$('#trDep');if(!box||!C.length)return;const rows=[...box.children];if(rows.length>5)rows[rows.length-1].remove();
+  const used=new Set([...box.children].map(r=>r.dataset.c));const pool=C.filter(c=>!used.has(c.id));if(!pool.length)return;
+  box.insertAdjacentHTML('afterbegin',tripRow(pool[Math.floor(Math.random()*pool.length)],'new'))},4500);
+ CLEAN.push(()=>{clearInterval(rot);clearTimeout(tripFlapT)});
+ const inp=$('#trSearch'),sug=$('#trSug');if(!inp||!sug)return;
+ const norm=s=>String(s||'').toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim();
+ const draw=()=>{const q=norm(inp.value).replace(/^ال/,'');if(!q){sug.classList.remove('on');sug.innerHTML='';return}
+  const hits=C.filter(c=>[c.n,c.en,c.ct].some(v=>norm(v).replace(/^ال/,'').startsWith(q)||norm(v).includes(' '+q)||norm(v)===q)||(c.lm||[]).some(l=>norm(l.n).includes(q)||norm(l.en).includes(q))).slice(0,7);
   sug.innerHTML=hits.length?hits.map(c=>`<button data-act="ctopen" data-c="${esc(c.id)}"><img src="${ctI(c.img,200)}" alt=""><span><b>${esc(trL(c.n,c.en))}</b><small>${esc(c.ct||'')} · ${esc(c.tag||'')}</small></span></button>`).join('')
    :`<div class="mu" style="padding:10px;font-size:13px">${trL('ما لقينا مدينة بهالاسم — جرّب اسم ثاني','No city found — try another name')}</div>`;sug.classList.add('on')};
  inp.addEventListener('input',draw);inp.addEventListener('focus',draw);
@@ -12402,10 +12424,8 @@ mount(){const inp=$('#trSearch'),sug=$('#trSug');if(!inp||!sug)return;const C=tr
  const off=e=>{if(!e.target.closest||!e.target.closest('.tr-search'))sug.classList.remove('on')};document.addEventListener('click',off);CLEAN.push(()=>document.removeEventListener('click',off))}};
 ACT.tripf=d=>{tripF=d.f;const w=$('.tr-wrap');if(w)w.dataset.f=d.f;$$('.tr-bar2 [data-act="tripf"]').forEach(b=>b.classList.toggle('on',b.dataset.f===d.f))};
 ACT.tripr=d=>{tripR=d.r;const g=$('#trCities');if(g){g.dataset.r=d.r;g.scrollLeft=0}$$('[data-act="tripr"]').forEach(b=>b.classList.toggle('on',b.dataset.r===d.r))};
-ACT.tripspin=()=>{const o=$('#trSpinOut'),C=tripCities();if(!o||!C.length)return;let n=0;const pick=()=>C[Math.floor(Math.random()*C.length)];
- const show=(c,fin)=>{o.className='tr-spin-out on'+(fin?'':' rolling');if(fin)o.dataset.act='ctopen';else delete o.dataset.act;o.dataset.c=c.id;
-  o.innerHTML=`<img src="${ctI(c.img,200)}" alt=""><div style="flex:1"><b>${esc(trL(c.n,c.en))}</b><small>${esc(c.tag||'')}${fin?' · '+trL('اضغط وشوفها','Tap to open'):''}</small></div>`};
- const tick=()=>{n++;const c=pick();if(n<12){show(c,false);setTimeout(tick,60+n*14)}else show(c,true)};tick()};
+ACT.tripspin=()=>tripFlip(tripPick());
+ACT.tripboard=()=>{if(tripCur&&ACT.ctopen)ACT.ctopen({c:tripCur.id})};
 
 /* ================= PAGE REGISTRATION FOR P.places ================= */
 P.places = {

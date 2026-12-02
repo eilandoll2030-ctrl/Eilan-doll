@@ -33,6 +33,44 @@ def schip(t, ac, el="lv"):
 
 
 # ---------------------------------------------------------------- game configs
+def cfg_rasm():
+    Wd = data("rasm", "WORDS")["WORDS"]
+    LVc = {"سهل": "🟢 سهل", "متوسط": "🟡 متوسط", "صعب": "🔴 صعب"}
+    # interleave levels so every print sheet mixes easy / medium / hard
+    items = [(lv, Wd[lv][i]) for i in range(50) for lv in ("سهل", "متوسط", "صعب")]
+    CH = ["⏱️ نص الوقت بس!", "🎨 لون واحد بس", "🖐️ ارسم بيدك الثانية", "✏️ بخط واحد بدون ما ترفع القلم",
+          "🙈 أول ٥ ثواني وعيونك مغمّضة", "🕵️ الفريق الثاني يقدر يسرق النقطة", "🔄 ارسمها وأنت واقف على رجل وحدة", "😶 بدون أي صوت أو إشارة"]
+
+    def pf(i, q, c):
+        return (f'{chip(LVc[q[0]], c[2])}<div style="font-size:24pt;margin-top:3mm;font-family:{E}">✏️</div>'
+                f'<div style="font-weight:900;font-size:27pt;line-height:1.3;max-width:118mm;font-family:Cairo,{E}">{q[1]}</div>'
+                f'<div style="font-weight:800;font-size:9.5pt;opacity:.75;margin-top:2mm;font-family:Cairo">للرسّام بس 🤫 · بدون حروف ولا أرقام</div>')
+
+    def pb(i, q):
+        return (f'<div style="font-weight:900;font-size:13pt;font-family:Cairo">تحدّي البطاقة</div>'
+                f'<div style="margin-top:3mm;padding:2.5mm 6mm;border-radius:4mm;border:.6pt solid rgba(255,217,122,.6);font-weight:900;font-size:13pt;line-height:1.5;max-width:112mm;font-family:Cairo,{E}">{CH[i % len(CH)]}</div>'
+                f'<div style="font-weight:800;font-size:9pt;opacity:.75;margin-top:2mm;font-family:Cairo">المقدّم يقرر يطبّقه أو لا</div>')
+
+    def sl(i, q, c):
+        body = (f'{schip(LVc[q[0]], c[2])}'
+                f'<div data-el="why" style="font-weight:900;font-size:50px;color:{c[2]};margin-top:30px;font-family:Cairo,{E}">🙈 الكل يغمّض… إلا الرسّام</div>'
+                f'<div data-el="q" style="font-weight:900;font-size:150px;line-height:1.25;font-family:Cairo,{E}">{q[1]}</div>'
+                f'<div data-el="tw" style="margin-top:30px;padding:18px 44px;border-radius:30px;background:#fff;border:3px dashed {c[2]};font-size:54px;font-weight:900;font-family:Cairo,{E}">يلا ارسم! ⏱️ ٦٠ ثانية</div>')
+        st = [('after', [('lv', 'pop', 600, 0)]), ('after', [('why', 'fade', 500, 0), ('q', 'zoom', 650, 150)]),
+              ('after', [('brand', 'fade', 500, 0)]), ('click', [('tw', 'pop', 700, 0)])]
+        return body, st, 'q'
+
+    return dict(file="IrsimhaBsur3a", title="ارسمها بسرعة", items=items, kick="لعبة رسم وتخمين بالفرق",
+                sub="ارسم… وفريقك يخمّن قبل لا يخلص الوقت ⏱️",
+                chips=[f"{num(len(items))} كلمة", "٣ مستويات", "تحدّي ورا كل بطاقة"],
+                rules=["قسّموا أنفسكم فرق، وجهّزوا ورقة وقلم (أو سبّورة).", "الرسّام يسحب بطاقة ويشوف الكلمة <b>بالسر</b>.",
+                       "عنده <b>٦٠ ثانية</b> يرسمها — بدون حروف ولا أرقام ولا كلام.", "فريقه يخمّن: صح = نقطة، وإذا خمّنوها بنص الوقت = نقطتين.",
+                       "ورا البطاقة تحدّي — المقدّم يقرر يطبّقه أو لا."],
+                steps=["الرسّام يشوف الكلمة بالسر 🤫", "يرسم والفريق يخمّن ⏱️", "صح = نقطة · بسرعة = نقطتين"],
+                end=("🎨", "مين أحسن رسّام؟", "العبوها أونلاين ترسمون على الشاشة — منطقة الترفيه في إيلان دول"),
+                pf=pf, pb=pb, sl=sl, bg="#0F6B44", bg2="#0B1F5E")
+
+
 def cfg_jasoos():
     Wd = data("jasoos", "W")["W"]
     # 72 rounds: categories take turns, 9 words each → set A = rounds 1–36, set B = 37–72
@@ -392,7 +430,7 @@ def cfg_nisf():
                     lambda q: _bk({1: "🌙", 2: "🌌", 3: "🌅"}[q["lv"]], "نص الليل", LV[q["lv"]]), bg="#0B1F5E", bg2="#07080C")
 
 
-GAMES = {"jasoos": cfg_jasoos, "meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
+GAMES = {"rasm": cfg_rasm, "jasoos": cfg_jasoos, "meenfina": cfg_meenfina, "lawkunt": cfg_lawkunt, "jawib": cfg_jawib, "qulha": cfg_qulha, "couples": cfg_couples,
          "lahad": cfg_lahad, "family": cfg_family, "bahar": cfg_bahar, "mashaer": cfg_mashaer, "nisf": cfg_nisf}
 
 

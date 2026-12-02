@@ -127,17 +127,49 @@ motion(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new 
    const front=st.s+CW;let t1=G[0].hit,t2=G[1].hit;G.forEach(g=>{if(g.hit<0&&front>=g.s&&gP.visible!==false){g.hit=st.t;drawT(G[0].hit,G[1].hit)}const blk=Math.abs(st.s-g.s)<CW;g.led.material.emissiveIntensity=blk?3:.4;g.beam.material.opacity=blk?.05:.35});
    if(pulley){const d=LEN-st.s-.05;hS.scale.y=Math.max(.01,d);const p=at(st.s+CW+.005);hS.position.set(p.x,p.y+.03,0);const drop=.04+(st.s-.06)*.9;vS.scale.y=drop;vS.position.set(.055,.02,0);hang.position.set(.055,.02-drop-.002,0)}}}},
 
-/* ===== fall / projectile ===== */
-fall(K,eq){const T=K.THREE,root=new T.Group();const tower=new T.Group();tower.add(K.box(.12,.32,.12,K.paper));const top=K.box(.16,.012,.14,K.paper2);top.position.y=.32;tower.add(top);
- for(let i=0;i<4;i++)tower.add(K.line([[.061,.06+i*.07,.03],[.061,.06+i*.07,-.03]]));K.place(root,tower,-.32,.02);
- const pole=new T.Group();pole.add(K.cyl(.006,.006,.42,K.dark,{edge:false}));for(let i=0;i<=8;i++){pole.add(K.line([[0,i*.05,0],[.02,i*.05,0]]))}K.place(root,pole,.4,-.2);
- const ball=K.sph(.03,K.blue);const bp=K.place(root,ball,-.3,.02,0,.33);
- const ground=K.box(.84,.006,.06,K.paper2);K.place(root,ground,0,.45);
- let trail=null;const st={vx:.2,vy:0,t:0,dur:1.2,y0:.33,g:.6};
- const draw=()=>{if(trail)root.remove(trail);const pts=[];for(let i=0;i<=30;i++){const tt=i/30*st.dur;const x=-.3+st.vx*tt,y=st.y0+st.vy*tt-.5*st.g*tt*tt;if(y<0)break;pts.push(new T.Vector3(x,Math.max(y,0)+.03,.02))}trail=new T.Line(new T.BufferGeometry().setFromPoints(pts),new T.LineDashedMaterial({color:0x4A2A8F,dashSize:.012,gapSize:.01}));trail.computeLineDistances();root.add(trail)};
- return{root,update(v){const th=pick(v,['th'],0),v0=pick(v,['v0','u','v'],5);const s=K.clamp(K.lg(v0,1)*.9,.08,.6);st.vx=s*Math.cos(th*Math.PI/180)*.9+.08;st.vy=s*Math.sin(th*Math.PI/180)*1.2;
-  const disc=st.vy*st.vy+2*st.g*st.y0;st.dur=(st.vy+Math.sqrt(disc))/st.g;if(-.3+st.vx*st.dur>.4){st.vx=.7/st.dur}draw()},
-  tick(t,dt){st.t+=dt;const tt=st.t%(st.dur+.6);const k=Math.min(tt,st.dur);bp.position.x=-.3+st.vx*k;bp.position.y=Math.max(0,st.y0+st.vy*k-.5*st.g*k*k)}}},
+/* ===== fall / projectile: مختبر المقذوفات والسقوط الواقعي — قاذف كرات بمنقلة وخيط شاقول، جهاز سقوط حر بمغناطيس كهربائي ومؤقّت رقمي، كرات شبحية مثل التصوير المتقطع، صينية رمل للهبوط ===== */
+fall(K,eq){const T=K.THREE,root=new T.Group();const PM=(c,o={})=>{const m=new T.MeshPhysicalMaterial({color:c,roughness:o.r??.3,metalness:o.m??0,clearcoat:o.cc??.6,clearcoatRoughness:o.ccr??.15,transparent:!!o.op,opacity:o.op??1,depthWrite:o.op?false:true,emissive:o.e??0,emissiveIntensity:o.ei??1});m.userData.env=o.env??1.2;return m};
+ const ph=Math.PI,chrome=PM(0xe8ecf2,{r:.12,m:1,cc:.8,env:1.8}),dark=PM(0x1b1d22,{r:.4,cc:.9}),iron=PM(0x2a2d33,{r:.45,m:.6,cc:.8}),ballM=PM(0xf2c14e,{r:.25,cc:1,env:1.4}),steelB=PM(0xd9dde3,{r:.08,m:1,cc:.9,env:2});
+ const nm=(eq.n[1]||'').toLowerCase(),proj=eq.ins.includes('th')||/projectile|launch|range|trajectory|direction|resultant/.test(nm);
+ const LX=-.36,LY=.13,FX=.3,FZ=-.28;
+ /* 1) قاذف الكرات على قاعدة */
+ const ln=new T.Group();const blk=new T.Mesh(new T.BoxGeometry(.1,LY-.02,.1),PM(0x5a3b22,{r:.6,cc:.4}));blk.position.y=(LY-.02)/2;blk.castShadow=true;ln.add(blk);const plate=K.box(.09,.012,.07,iron,{edge:false});plate.position.y=LY-.02;ln.add(plate);
+ const piv=new T.Group();piv.position.set(0,LY+.012,0);ln.add(piv);const brl=new T.Group();piv.add(brl);const tube=K.cyl(.013,.013,.13,iron,{edge:false,seg:24});tube.rotation.z=-ph/2;brl.add(tube);const muz=new T.Mesh(new T.TorusGeometry(.013,.003,8,24),chrome);muz.rotation.y=ph/2;muz.position.x=.13;brl.add(muz);
+ const knob=K.cyl(.012,.012,.01,PM(0xd8262c,{r:.3}),{edge:false,seg:16});knob.rotation.x=ph/2;knob.position.set(0,0,.03);piv.add(knob);
+ const qtx=K.canvasTex(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='rgba(240,248,255,.85)';x.beginPath();x.moveTo(0,h);x.arc(0,h,240,-ph/2,0);x.fill();x.strokeStyle='#14286f';x.fillStyle='#14286f';x.font='bold 18px sans-serif';for(let d=0;d<=90;d+=5){const a=-d*ph/180;x.lineWidth=d%15?1.5:3;x.beginPath();x.moveTo(Math.cos(a)*240,h+Math.sin(a)*240);x.lineTo(Math.cos(a)*(d%15?225:212),h+Math.sin(a)*(d%15?225:212));x.stroke();if(!(d%30))x.fillText(String(d),Math.cos(a)*188-8,h+Math.sin(a)*188+6)}});
+ const quad=new T.Mesh(new T.PlaneGeometry(.1,.1),new T.MeshBasicMaterial({map:qtx,transparent:true,side:T.DoubleSide}));quad.position.set(.05,.05,.04);piv.add(quad);
+ const plumb=new T.Group();plumb.position.set(0,0,.042);piv.add(plumb);const pth=K.cyl(.0006,.0006,.06,K.M(0x222222),{edge:false,seg:4});pth.rotation.z=ph;plumb.add(pth);const pbob=new T.Mesh(new T.ConeGeometry(.004,.01,10),PM(0xc9a227,{m:.9}));pbob.rotation.x=ph;pbob.position.y=-.064;plumb.add(pbob);
+ const lnP=K.place(root,ln,LX,0);
+ /* 2) جهاز السقوط الحر */
+ const ff=new T.Group();const fb=K.box(.12,.016,.1,iron,{edge:false});ff.add(fb);const fr=K.cyl(.006,.006,.52,chrome,{edge:false,seg:14});fr.position.set(-.04,.016,0);ff.add(fr);const farm=K.cyl(.004,.004,.07,chrome,{edge:false,seg:10});farm.rotation.z=-ph/2;farm.position.set(-.04,.5,0);ff.add(farm);
+ const mag=new T.Group();mag.position.set(.03,.49,0);ff.add(mag);const coil=K.cyl(.016,.016,.03,PM(0xb87333,{r:.35,m:.9}),{edge:false,seg:20});coil.position.y=-.015;mag.add(coil);const mcap=K.cyl(.017,.017,.006,dark,{edge:false,seg:20});mcap.position.y=.012;mag.add(mcap);
+ const pad=K.box(.05,.008,.05,PM(0x0F6B44,{r:.4}),{edge:false});pad.position.set(.03,.016,0);ff.add(pad);
+ const rtx=K.canvasTex(48,1024,(x,w,h)=>{x.fillStyle='#e2c48e';x.fillRect(0,0,w,h);x.fillStyle='#26282f';x.font='bold 16px sans-serif';for(let c=0;c<=100;c++){const y=h-10-c*10;x.fillRect(0,y,c%5?8:16,c%10?1.2:2.5);if(!(c%10)&&c)x.fillText(String(c),20,y+5)}});const rule=new T.Mesh(new T.BoxGeometry(.022,.48,.005),[0,0,0,0,1,0].map(i=>i?new T.MeshStandardMaterial({map:rtx,roughness:.7}):K.M(0xd9b77c)));rule.position.set(.065,.256,0);ff.add(rule);
+ const fball=new T.Mesh(new T.SphereGeometry(.013,28,20),steelB);fball.castShadow=true;fball.position.set(.03,.461,0);ff.add(fball);
+ const tbx=new T.Group();const tb=new T.Mesh(new T.BoxGeometry(.11,.055,.075),PM(0x2a2e38,{r:.35,m:.3,cc:.9}));tb.position.y=.028;tb.castShadow=true;tbx.add(tb);const ttx=K.canvasTex(256,128,()=>{});const scr=new T.Mesh(new T.PlaneGeometry(.09,.042),new T.MeshStandardMaterial({map:ttx,emissive:0xffffff,emissiveMap:ttx,emissiveIntensity:.85}));scr.position.set(0,.03,.0385);tbx.add(scr);tbx.position.set(-.18,0,.03);ff.add(tbx);
+ const ffP=K.place(root,ff,FX,FZ);
+ /* 3) الكرة المقذوفة والكرات الشبحية */
+ const ball=new T.Mesh(new T.SphereGeometry(.014,28,20),ballM);ball.castShadow=true;const bP=K.place(root,ball,0,0);const ghosts=[];const gM=PM(0xf2c14e,{op:.35,cc:.6});for(let i=0;i<14;i++){const g=new T.Mesh(new T.SphereGeometry(.012,16,12),gM);root.add(g);ghosts.push(g)}
+ /* 4) صينية الرمل */
+ const sand=new T.Group();const tr=new T.Mesh(new T.BoxGeometry(.2,.02,.12),PM(0x5a5f69,{r:.4,m:.5}));tr.position.y=.01;sand.add(tr);const stx=K.canvasTex(128,128,(x,w,h)=>{x.fillStyle='#d9bf8c';x.fillRect(0,0,w,h);for(let i=0;i<900;i++){x.fillStyle=`rgba(${120+Math.random()*80|0},${100+Math.random()*60|0},60,.35)`;x.fillRect(Math.random()*w,Math.random()*h,1.5,1.5)}});const sd=new T.Mesh(new T.PlaneGeometry(.185,.105),new T.MeshStandardMaterial({map:stx,roughness:1}));sd.rotation.x=-ph/2;sd.position.y=.021;sand.add(sd);
+ const crater=new T.Mesh(new T.RingGeometry(.006,.016,20),K.M(0x8a7245,{r:1}));crater.rotation.x=-ph/2;crater.position.y=.022;crater.visible=false;sand.add(crater);const sandP=K.place(root,sand,.24,0);
+ /* 5) بطاقة المعادلة */
+ const card=K.card(.3,.1,()=>{});K.place(root,card,-.12,.4);
+ const st={vx:.3,vy:.3,g:.9,dur:1,t:0,wait:0,ft:0,fdur:.5,fh:.4,tReal:0,tFall:0,land:.24,fstate:0};
+ const drawT=(a,label)=>{const {x}=ttx.userData;x.fillStyle='#071a10';x.fillRect(0,0,256,128);x.fillStyle='#7dffb2';x.font='700 44px "Courier New",monospace';x.textAlign='center';x.direction='ltr';x.fillText(a>=0?a.toFixed(3)+' s':'0.000 s',128,62);x.font='600 18px system-ui';x.fillText(label,128,100);x.font='700 12px system-ui';x.fillStyle='#0F6B44';x.fillText('EILAN',224,122);ttx.needsUpdate=true};
+ const pos=(k)=>new T.Vector3(LX+.13*Math.cos(st.a)+st.vx*k,LY+.012+.13*Math.sin(st.a)+st.vy*k-.5*st.g*k*k,0);
+ return{root,update(v){const th=pick(v,['th','pjth','pjal'],proj&&!/horizontal/.test(nm)?40:0),v0=pick(v,['v0','u','v','vx','pjv','pjv0','pjvn'],proj?15:0),gr=pick(v,['g'],9.8),h=pick(v,['h','H','pjh','pjH','pjhc','pjhj'],1.2);st.a=K.clamp(th,0,85)*ph/180;
+   const s=K.clamp(.35+K.lg(Math.abs(v0)||1,1)*.45,.35,1.1);st.vx=s*Math.cos(st.a);st.vy=s*Math.sin(st.a);const y0=LY+.012+.13*Math.sin(st.a),x0=LX+.13*Math.cos(st.a);
+   st.dur=(st.vy+Math.sqrt(st.vy*st.vy+2*st.g*y0))/st.g;let R=st.vx*st.dur;if(x0+R>.4){const k=(.4-x0)/R;st.vx*=k;R=.4-x0}st.land=x0+R;sandP.position.x=K.clamp(st.land,-.1,.32);
+   brl.rotation.z=st.a;plumb.rotation.z=0;
+   st.fh=K.clamp(.12+K.lg(h,.1)*.17,.1,.44);mag.position.y=.016+.013+st.fh+.028;fball.position.y=.016+.013+st.fh;farm.position.y=mag.position.y+.01;st.fdur=Math.sqrt(2*st.fh/st.g);
+   st.tReal=proj?(2*Math.abs(v0)*Math.sin(st.a)/gr||Math.sqrt(2*h/gr)):Math.sqrt(2*h/gr);drawT(-1,proj?K.L('زمن الطيران','flight time'):K.L('زمن السقوط','fall time'));
+   ghosts.forEach((g,i)=>{const k=(i+1)/(ghosts.length+1)*st.dur;const p=pos(k);g.position.copy(p);g.visible=proj});ball.visible=proj;ball.position.copy(pos(0));card.userData.redraw((c,W,H)=>K.fit(c,eq.f,W,H));st.t=0;st.ft=0;st.wait=0},
+  tick(t,dt){if(!dt)return;const on=K.on!==false;const lOn=lnP.visible!==false,fOn=ffP.visible!==false;
+   if(proj){ghosts.forEach(g=>g.visible=lOn);if(!on||!lOn){ball.position.copy(pos(0));return}if(st.wait>0){st.wait-=dt;if(st.wait<=0){st.t=0;crater.visible=false}return}
+    st.t+=dt*.8;const k=Math.min(st.t,st.dur);ball.position.copy(pos(k));if(k<st.dur)drawT(k/st.dur*st.tReal,K.L('زمن الطيران','flight time'));else{drawT(st.tReal,K.L('زمن الطيران','flight time'));crater.visible=true;crater.position.x=st.land-sandP.position.x;st.wait=1.2}}
+   else{ball.visible=false;ghosts.forEach(g=>g.visible=false);if(!on||!fOn)return;coil.material.emissive.setHex(0x331100);
+    if(st.wait>0){st.wait-=dt;if(st.wait<=0){st.ft=0;fball.position.y=.016+.013+st.fh}return}st.ft+=dt*.8;const k=Math.min(st.ft,st.fdur);fball.position.y=.016+.013+st.fh-.5*st.g*k*k;drawT(k/st.fdur*st.tReal,K.L('زمن السقوط','fall time'));if(k>=st.fdur){drawT(st.tReal,K.L('زمن السقوط','fall time'));st.wait=1.1}}}}},
 
 /* ===== wheel / rotation / gears ===== */
 wheel(K,eq){const T=K.THREE,root=new T.Group();const stand=new T.Group();stand.add(K.box(.36,.015,.14,K.paper2));[-.06,.06].forEach(z=>{const p=K.box(.02,.2,.02);p.position.set(0,.015,z);stand.add(p)});

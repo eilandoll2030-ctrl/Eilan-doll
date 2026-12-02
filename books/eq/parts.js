@@ -20,8 +20,11 @@ export const PARTS={
   ...(eq.cat==='mom'?[P('العربة الثانية','Second cart','الجسم الثاني في التصادم','the second body in the collision',{e:1,s:['m2']})]:[]),
   P('البوابات الضوئية والمؤقّت','Light gates and timer','تقيس زمن مرور العربة وتحسب سرعتها','time the cart between the beams and work out its speed'),
   ...(pul?[P('البكرة والأثقال','Pulley and masses','الثقل النازل يسحب العربة بالخيط','the falling mass pulls the cart along by the string')]:[]),CARD]},
- fall:()=>[P('البرج','Tower','نقطة الإطلاق على ارتفاع','the launch point up high',{e:1,s:['h','H']}),P('المسطرة','Ruler','لقياس الارتفاع','for measuring height'),
-  P('الكرة','Ball','الجسم اللي يسقط أو ينقذف','the body that falls or is thrown',{e:1,s:['m']}),P('الأرض','Ground','نهاية المسار','the end of the path',{b:1})],
+ fall:eq=>{const nm=(eq.n[1]||'').toLowerCase(),proj=eq.ins.includes('th')||/projectile|launch|range|trajectory|direction|resultant/.test(nm);return[
+  P('قاذف الكرات','Projectile launcher','نابض يقذف الكرة بزاوية، والمنقلة وخيط الشاقول يبيّنون الزاوية','a spring fires the ball at an angle shown by the quadrant and plumb line',proj?{e:1,pw:1,s:['v0','th']}:{}),
+  P('جهاز السقوط الحر','Free-fall apparatus','مغناطيس كهربائي يمسك الكرة ويفلتها، ومؤقّت يحسب زمن السقوط','an electromagnet holds and drops the ball while a timer measures the fall',proj?{}:{e:1,pw:1,s:['h','H']}),
+  P('الكرة','Ball','الكرة المقذوفة، وظلالها تبيّن مكانها كل لحظة','the launched ball, with ghost images showing where it is at equal times'),
+  P('صينية الرمل','Sand tray','مكان هبوط الكرة','where the ball lands'),CARD]},
  wheel:()=>[P('العجلة','Wheel','الجسم اللي يدور','the body that spins',{e:1,s:['Ir','I','m']}),P('التروس','Gears','تنقل الدوران من ترس لآخر','pass the rotation from gear to gear')],
  orbit:()=>[P('الشمس والكواكب','Sun and planets','الكتلة الكبيرة اللي تجذب الكواكب','the big mass that pulls the planets',{e:1,s:['M','Mp','Msun']})],
  pendulum:eq=>{const spr=eq.ins.some(k=>['k','ks1','ks2','plms'].includes(k))||eq.out==='k'||/spring|نابض/i.test(eq.n[1]+eq.n[0]);return[
